@@ -233,7 +233,10 @@ function parseFilesystemRules(raw: unknown): FilesystemRule[] | undefined {
       const colon = entry.indexOf(":");
       if (colon === -1) continue;
       const op = entry.slice(0, colon).trim().toLowerCase();
-      const path = entry.slice(colon + 1).trim();
+      // A quoted path ("/repo/secrets/**") is the path without its quotes. Before
+      // 0.3.14 the quotes were kept, so a quoted rule never matched: a quoted
+      // deny rule was silently not enforced.
+      const path = stripQuotes(entry.slice(colon + 1).trim());
       if (isFilesystemOp(op)) rules.push({ op, path });
     } else if (entry && typeof entry === "object") {
       const obj = entry as Record<string, unknown>;
@@ -243,6 +246,11 @@ function parseFilesystemRules(raw: unknown): FilesystemRule[] | undefined {
     }
   }
   return rules.length > 0 ? rules : undefined;
+}
+
+/** Remove one pair of matching surrounding quotes. */
+function stripQuotes(s: string): string {
+  return s.length >= 2 && (s[0] === '"' || s[0] === "'") && s.endsWith(s[0]) ? s.slice(1, -1) : s;
 }
 
 function isFilesystemOp(op: string): op is "read" | "write" | "execute" | "delete" | "list" {
