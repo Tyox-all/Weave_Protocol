@@ -22,6 +22,7 @@ import { appendReceipt, receiptsEnabled } from "../receipts/index.js";
 import { checkPolicy } from "../signing/index.js";
 import { stateDir } from "../statedir.js";
 import { checkIntent } from "../intent/index.js";
+import { recordWrites } from "../journal/index.js";
 
 const KEEP_MS = 31 * 86_400_000;
 const LOCK_STALE_MS = 5_000;
@@ -158,11 +159,17 @@ export function evaluateWithLedger(
 
   // Signed, hash-chained receipt of the decision (Ward 0.3.7), when WARD.md's
   // Verification section or WEAVE_RECEIPTS asks for one. Never changes the decision.
-  if (receiptsEnabled(policy)) {
-    appendReceipt({
+  const receipt = receiptsEnabled(policy)
+    ? appendReceipt({
       agent: policy.agent ?? "default", session: opts.session, surface: opts.surface,
       tool: toolName, capability, decision: result.decision, reasons: result.reasons, args, policy,
-    });
+    })
+    : undefined;
+
+  // Write journal (Ward 0.3.17): snapshot the files this call will change, so
+  // the write can be reviewed and reverted. Never changes the decision.
+  if (policy.journal?.enabled) {
+    recordWrites(policy, toolName, args, result.decision, { ...opts, receipt: receipt?.hash });
   }
   return result;
 }

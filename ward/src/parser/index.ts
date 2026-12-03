@@ -203,6 +203,13 @@ function applySection(policy: WardPolicy, section: MarkdownSection): void {
     case "intent":
       policy.intent = parseIntent(yaml);
       break;
+    case "journal":
+      policy.journal = {
+        enabled: yaml.enabled === true,
+        encrypt: yaml.encrypt === true,
+        maxFileKb: Number(yaml.max_file_kb ?? yaml.maxFileKb) || undefined,
+      };
+      break;
     case "threatmodel":
       policy.threatModel = parseThreatModel(yaml);
       break;

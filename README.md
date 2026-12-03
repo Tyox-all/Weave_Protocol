@@ -80,6 +80,9 @@ npm install @weave_protocol/full
 
 ### 🗓️ December 2026 update
 
+#### ⏪ The write journal: every agent write is recorded and reversible (Ward 0.3.17)
+**What it does:** Ward's receipts already prove what was **decided**. The journal records what **changed**: each file an agent writes or deletes, before and after, linked to its signed receipt and the intent capsule in force. `weave-ward journal` shows the history, `journal diff` shows a change, and `journal revert` undoes one write, a whole session or everything done under one capsule, newest first. It won't overwrite your own later edits unless you force it. Contents can be sealed with Yoxallismus. It works in every harness Weave supports, without a post-tool hook. Checked end to end through the Claude Code adapter: an edit and a new file were recorded with their receipts, diffed, and reverted back to the original. A blocked write to WARD.md wasn't journaled, since it never happened. See [the write journal](ward#the-write-journal-0317).
+
 #### 🧭 Intent capsules: agents can't drift from what they were asked to do (Ward 0.3.15, Yoxallismus 0.3.0-beta)
 **What it does:** when you start a task, you sign what the agent may do this time: the goal, the files it may read or write, the URLs it may reach, and an expiry. Ward checks every tool call against it, in every harness Weave supports. A call outside it needs your approval, or is denied. The capsule is signed with a **post-quantum hybrid signature** (Ed25519 + ML-DSA-65, NIST FIPS 204) by a key the agent never holds, so the agent, or a prompt injection steering it, can't widen or rewrite its own intent. A missing, edited, expired or untrusted capsule is always denied. Checked end to end through the Claude Code adapter: in-scope reads pass, out-of-scope reads and requests to other hosts are held for approval, and tampered or missing capsules are denied. Set it up with `weave-ward intent keygen` and `weave-ward intent issue`; see [intent capsules](ward#intent-capsules-0315). Yoxallismus remains experimental and unaudited.
 
@@ -576,7 +579,7 @@ The packages that keep your agent within policy: declare it, enforce it across e
 
 | Package | Version | Description |
 |---|---|---|
-| [🛡️ @weave_protocol/ward](https://github.com/Tyox-all/Weave_Protocol/blob/main/ward) | 0.3.16 | **WARD.md** — agent security policy standard (parser, validator, runtime checks, shared tool-call evaluator, dashboard reporting) |
+| [🛡️ @weave_protocol/ward](https://github.com/Tyox-all/Weave_Protocol/blob/main/ward) | 0.3.17 | **WARD.md** — agent security policy standard (parser, validator, runtime checks, shared tool-call evaluator, dashboard reporting) |
 | [🛡️ @weave_protocol/adapter-claudecode](https://github.com/Tyox-all/Weave_Protocol/blob/main/adapter-claudecode) | 0.5.0 | **Claude Code adapter** — enforces WARD.md via PreToolUse hooks; Mund pre-install hooks for skills + MCP |
 | [🛡️ @weave_protocol/adapter-antigravity](https://github.com/Tyox-all/Weave_Protocol/blob/main/adapter-antigravity) | 0.5.0 | **Google Antigravity adapter** — enforces WARD.md across desktop, `agy` CLI, and SDK; Mund pre-install hooks |
 | [🛡️ @weave_protocol/adapter-msaf](https://github.com/Tyox-all/Weave_Protocol/blob/main/adapter-msaf) | 0.4.0 | **Microsoft Agent Framework adapter** — middleware-based WARD enforcement |

@@ -18,6 +18,8 @@ npm install @weave_protocol/ward
 
 ## 🆕 What's new
 
+**0.3.17: the write journal.** Every file write an agent makes can now be recorded with its before and after contents, linked to its signed receipt and the intent capsule in force, and **undone**. Turn it on with a `## Journal` section, then use `weave-ward journal` to see the history, `journal diff <id>` to see what one write changed, and `journal revert <id> | --session=ID | --capsule=ID` to put files back, newest first. A revert refuses to overwrite a change someone made afterwards, unless you force it. With `encrypt: true`, stored contents are sealed with Yoxallismus. See [the write journal](#the-write-journal-0317).
+
 **0.3.16: unmapped editing tools are checked as writes.** A tool Ward has no mapping for gets its file operation from its name. Names with *replace*, *patch*, *insert*, *update*, *modify* or *overwrite* now count as writes, alongside *write*, *edit* and the rest. Before, the Qoder IDE's `SearchReplace` was checked as a read, so it could edit files that only had read access. Part of the fix for [GHSA-83gf-j63m-v8h5](https://github.com/Tyox-all/Weave_Protocol/security/advisories/GHSA-83gf-j63m-v8h5).
 
 **0.3.15: intent capsules.** Sign what an agent was asked to do, and have Ward hold it to that. A capsule is the task's goal and scope (capabilities, file paths, URLs, expiry), signed with a post-quantum hybrid signature by a key the agent never holds, so the agent, or a prompt injection steering it, can't widen or rewrite it. With an `## Intent` section in WARD.md, every tool call outside the capsule needs approval, or is denied. A capsule that is missing, edited, expired or from an untrusted key is always denied. See [intent capsules](#intent-capsules-0315). Nothing changes for policies without an `## Intent` section.
@@ -255,6 +257,32 @@ evaluateToolCall(policy, tool, args, { classify: (text) => myFindings(text) }); 
 
 `checkOutboundData`, `classifyData`, `classifyCommandReferences` and `isModelEndpoint` are exported for hosts that don't use `evaluateToolCall`.
 
+### The write journal (0.3.17+)
+
+Receipts record what Ward **decided**. The journal records what **changed**, so any agent write can be reviewed and undone:
+
+```markdown
+## Journal
+
+enabled: true
+encrypt: true        # optional: seal stored contents with Yoxallismus
+max_file_kb: 1024    # optional: bigger files get a hash only, and can't be reverted
+```
+
+```bash
+weave-ward journal                       # history: every write, its status, receipt and capsule
+weave-ward journal diff 3                # what write #3 changed
+weave-ward journal revert 3              # put that file back as it was
+weave-ward journal revert --session=ID   # undo a whole session, newest first
+weave-ward journal revert --capsule=ID   # undo everything done under one intent capsule
+```
+
+- **Before** a write or delete that Ward allows (or holds for approval), Ward snapshots each target file. The **after** state is captured at the next tool call Ward sees, or when you run `weave-ward journal`. That works in every harness, without a post-tool hook. A write that didn't change the file (for example, rejected by a person) shows as *not applied*.
+- **Each entry links** to its signed receipt and to the intent capsule in force.
+- **Revert is careful.** It refuses if the file has changed since the agent's write (`--force` to override), if it was already reverted, or if the earlier contents weren't kept.
+- **Storage:** `~/.weave/journal/<agent>/`, owner-only, append-only (`entries.jsonl`), with contents stored by SHA-256 and checked against their hash on revert. `WEAVE_JOURNAL_DIR` overrides the location; inside a sandbox it falls back to the temp folder, like Ward's other state.
+- **Not covered:** writes made inside shell commands (`sed -i`, `>`), because which files a command changes can't be known in advance. Gate `shell_exec` if that matters.
+
 ### Intent capsules (0.3.15+)
 
 WARD.md says what an agent may ever do. An **intent capsule** says what it was asked to do **this time**, and Ward checks every tool call against both. It's built on [Yoxallismus](../yoxallismus) 0.3, which you install alongside Ward:
@@ -464,6 +492,7 @@ to a typed sub-policy:
 | `## Compliance` | SOC2 / HIPAA / GDPR / CCPA / ISO27001 / PCI-DSS frameworks |
 | `## Verification` | Attestation backend (Dōmere), blockchain, frequency |
 | `## Intent` | Require a signed intent capsule; what to do on drift (0.3.15+) |
+| `## Journal` | Record before/after contents of every write, so it can be reverted (0.3.17+) |
 | `## Threat Model` | Which threats this policy is designed against |
 | `## Incident Response` | What to do when a violation occurs |
 
@@ -486,6 +515,9 @@ weave-ward intent keygen      Create your intent-capsule issuer key (0.3.15+)
 weave-ward intent issue       Sign what the agent may do this time: --goal, --read, --write, --url, --cap, --ttl
 weave-ward intent show        Check a capsule and print what it allows
 weave-ward intent trust <f>   Trust another issuer's public key
+weave-ward journal            History of the agent's file writes (0.3.17+, ## Journal)
+weave-ward journal diff <id>  What one write changed
+weave-ward journal revert …   Undo a write, a session (--session=ID) or a capsule (--capsule=ID)
 weave-ward help               Show help
 ```
 
