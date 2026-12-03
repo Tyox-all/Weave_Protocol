@@ -115,6 +115,23 @@ Ed25519 signs `m'`. ML-DSA-65 signs `m'` with FIPS 204 context `"weave-yoxall/2"
 
 `keyId` is the first 16 hex characters of SHA-256(`pk`). In a signature it only says which key to look up: `verify()` with the right key is the check. Readers refuse a `keyId` that doesn't match the key it sits beside. Known-answer vectors: `test/vectors/yoxall-2-sig.json`.
 
+## Intent capsule: `yoxall-intent` (added in 0.3.0-beta.0)
+
+A signed record of what an agent was asked to do, issued with a key the agent never holds. Pretty-printed JSON:
+
+| Field | Meaning |
+|---|---|
+| `_type`, `_version` | `"yoxall-intent"`, `"yoxall/2"` |
+| `id` | 32 hex characters, random |
+| `goal` | 1–2000 characters, the task in plain words |
+| `scope` | Object with any of `capabilities`, `read`, `write`, `list`, `urls`: lists of at most 64 strings, each 1–1024 characters, without control characters or quotes. Unknown fields are refused. |
+| `issuedAt`, `expiresAt` | ISO 8601 times, expiry after issue |
+| `agent` | Optional: the agent the capsule is for |
+| `issuer` | The issuer's `yoxall-sig-pub` envelope |
+| `sig` | `{ ctx: "intent-capsule", ed25519, mldsa }`: a hybrid signature over the canonical JSON (keys sorted, no whitespace) of every field except `sig` |
+
+A capsule is accepted only if it is well-formed, its issuer key matches a trusted key **byte for byte**, its signature verifies under context `intent-capsule`, and the current time is between `issuedAt` (minus 5 minutes of clock skew) and `expiresAt`. Whether a tool call is inside `scope` is for the policy engine to decide.
+
 ## Legacy formats
 
 | Format | Status |

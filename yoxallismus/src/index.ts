@@ -78,6 +78,18 @@ export {
   type HybridVerifyKey,
   type HybridSignature,
 } from './sig.js';
+// v0.3: intent capsules (signed task scope, for detecting and blocking drift)
+export {
+  issueIntent,
+  verifyIntent,
+  serializeIntent,
+  deserializeIntent,
+  INTENT_CONTEXT,
+  type IntentCapsule,
+  type IntentScope,
+  type IntentCheck,
+  type IssueOptions,
+} from './intent.js';
 export { cascadeEncrypt, cascadeDecrypt, CASCADE_OVERHEAD, type CascadePayload } from './cascade.js';
 export {
   initiateSession,

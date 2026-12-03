@@ -83,6 +83,11 @@ We assume the following adversary capabilities:
 **Guarantee:** A signature can't be forged unless both Ed25519 and ML-DSA-65 are broken, so signatures made today stay trustworthy after large quantum computers arrive ("harvest now, forge later"). Each half signs a domain-separated encoding that binds the purpose (context) and the whole hybrid public key. A signature made for one purpose doesn't verify for another, a half can't be moved to another key pair, and neither half is a valid plain Ed25519 or ML-DSA signature on its own.
 **Limits:** It proves who signed, not that the signer was honest. There is no key revocation or rotation: decide at a higher layer which keys you trust.
 
+### C14. Intent tampering and drift (new in v0.3)
+**Primitive:** Intent capsules: the task's goal and scope, signed with C13 under context `intent-capsule` by a key the agent never holds
+**Guarantee:** An agent, or a prompt injection steering it, can't widen, extend or rewrite its own intent: any change to the goal, scope, expiry or target agent breaks the signature, and a capsule from an untrusted key is refused even when its signature is valid. A policy engine that checks every tool call against a verified capsule (Ward does) can detect and block drift.
+**Limits:** The capsule says what is allowed, not that the agent's work matches the goal: a call inside the scope can still do the wrong thing. It can only be as narrow as the scope you write. Anyone who can delete the capsule file can stop it applying, so a policy that requires one must fail closed when it is missing, as Ward's does.
+
 
 ---
 
