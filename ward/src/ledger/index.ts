@@ -21,6 +21,7 @@ import { checkSessionLimits, needsLedger, type LedgerEvent, type LedgerSnapshot 
 import { appendReceipt, receiptsEnabled } from "../receipts/index.js";
 import { checkPolicy } from "../signing/index.js";
 import { stateDir } from "../statedir.js";
+import { checkIntent } from "../intent/index.js";
 
 const KEEP_MS = 31 * 86_400_000;
 const LOCK_STALE_MS = 5_000;
@@ -148,9 +149,12 @@ export function evaluateWithLedger(
   // A policy edited after it was signed, or not signed by a key this machine
   // trusts, is not enforced as written: every call is denied (Ward 0.3.8)
   const signature = checkPolicy(policy);
-  const result: ToolCallEvaluation = !signature.ok
+  const base: ToolCallEvaluation = !signature.ok
     ? { decision: "deny", reasons: [`${signature.reason}. Re-sign it with 'weave-ward sign' or restore the signed copy.`], checks: [{ type: "capability", decision: "deny", reason: signature.reason, severity: "critical" }] }
     : needsLedger(policy) ? limitsOrDeny(policy, toolName, args, opts, session, capability) : evaluateToolCall(policy, toolName, args, opts);
+
+  // A signed intent capsule can only narrow what WARD.md allows (Ward 0.4.0)
+  const result = withIntent(base, policy, toolName, args, opts);
 
   // Signed, hash-chained receipt of the decision (Ward 0.3.7), when WARD.md's
   // Verification section or WEAVE_RECEIPTS asks for one. Never changes the decision.
@@ -170,6 +174,22 @@ export function evaluateWithLedger(
  * silently become no limit. (Ward 0.3.13; before, the error escaped, and
  * adapters that allow on evaluator errors let every call through.)
  */
+const RANK = { allow: 0, require_approval: 1, deny: 2 } as const;
+
+function withIntent(
+  base: ToolCallEvaluation,
+  policy: WardPolicy,
+  toolName: string,
+  args: Record<string, unknown> | undefined,
+  opts: EvaluateOptions,
+): ToolCallEvaluation {
+  if (base.decision === "deny") return base;
+  const intent = checkIntent(policy, toolName, args, opts);
+  if (!intent || intent.decision === "allow") return base;
+  const decision = RANK[intent.decision] > RANK[base.decision] ? intent.decision : base.decision;
+  return { ...base, decision, reasons: [intent.reason ?? "Outside the intent capsule", ...base.reasons], checks: [...base.checks, intent] };
+}
+
 function limitsOrDeny(
   policy: WardPolicy,
   toolName: string,

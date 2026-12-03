@@ -22,6 +22,7 @@ import type {
   MultiAgentPolicy,
   CompliancePolicy,
   VerificationPolicy,
+  IntentPolicy,
   ThreatModelPolicy,
   IncidentResponsePolicy,
   ViolationAction,
@@ -199,6 +200,9 @@ function applySection(policy: WardPolicy, section: MarkdownSection): void {
     case "attestation":
       policy.verification = parseVerification(yaml);
       break;
+    case "intent":
+      policy.intent = parseIntent(yaml);
+      break;
     case "threatmodel":
       policy.threatModel = parseThreatModel(yaml);
       break;
@@ -369,6 +373,16 @@ function parseCompliance(y: Record<string, unknown>): CompliancePolicy {
       ? (y.frameworks.map((f) => String(f).toLowerCase()) as never)
       : undefined,
     backend: y.backend as never,
+  };
+}
+
+function parseIntent(y: Record<string, unknown>): IntentPolicy {
+  const onDrift = String(y.on_drift ?? y.onDrift ?? "ask").toLowerCase();
+  return {
+    required: y.required === true,
+    // Anything but an explicit "deny" asks: never weaker than asking
+    onDrift: onDrift === "deny" ? "deny" : "ask",
+    capsule: typeof y.capsule === "string" ? y.capsule : undefined,
   };
 }
 
