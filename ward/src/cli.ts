@@ -14,6 +14,7 @@ import { resolve } from "node:path";
 import { parseWard, parseAndValidate } from "./parser/index.js";
 import type { WardPolicy } from "./types.js";
 import { verifyReceiptLog, receiptLogPath, loadReceiptKeys, receiptKeyPath, createCheckpoint, readCheckpoints, type ReceiptCheckpoint } from "./receipts/index.js";
+import { runIntent } from "./intent/cli.js";
 import { signPolicySource, checkPolicySignature, loadPolicySigningKey, policyKeyPath, trustedPolicyKeys, trustedKeysPath } from "./signing/index.js";
 
 // ─────────────────────────────────────────────────────────
@@ -53,6 +54,10 @@ function help(): void {
   console.log(`  ${c.cyan}receipts verify${c.reset} ${c.gray}[file] [--agent=NAME] [--key=B64|FILE] [--checkpoints=FILE] [--json]${c.reset}  Verify a decision-receipt log`);
   console.log(`  ${c.cyan}receipts checkpoint${c.reset} ${c.gray}[file] [--agent=NAME] [--append=FILE]${c.reset}  Sign the log's head, to keep or anchor elsewhere`);
   console.log(`  ${c.cyan}receipts key${c.reset}               Print the public key that signs this machine's receipts`);
+  console.log(`  ${c.cyan}intent keygen${c.reset}              Create your intent-capsule issuer key and trust it here`);
+  console.log(`  ${c.cyan}intent issue${c.reset} ${c.gray}--goal=TEXT [--read=GLOB] [--write=GLOB] [--url=GLOB] [--cap=NAME] [--ttl=2h]${c.reset}  Sign what the agent may do`);
+  console.log(`  ${c.cyan}intent show${c.reset} ${c.gray}[file]${c.reset}         Check a capsule and print what it allows`);
+  console.log(`  ${c.cyan}intent trust${c.reset} ${c.gray}<file>${c.reset}        Trust another issuer's public key`);
   console.log(`  ${c.cyan}help${c.reset}                       Show this message\n`);
   console.log(`${c.bold}Examples:${c.reset}`);
   console.log(`  ${c.gray}$${c.reset} weave-ward init`);
@@ -559,6 +564,9 @@ async function main(): Promise<void> {
         break;
       case "sign":
         code = runSign(rest);
+        break;
+      case "intent":
+        code = runIntent(rest);
         break;
       case "verify":
         code = runVerify(rest);

@@ -44,6 +44,8 @@ export interface WardPolicy {
   compliance?: CompliancePolicy;
   /** Required verification/attestation parameters. */
   verification?: VerificationPolicy;
+  /** Signed intent capsules: what the agent was asked to do (0.4.0). */
+  intent?: IntentPolicy;
   /** Threat model declaration. */
   threatModel?: ThreatModelPolicy;
   /** What to do when policy is violated. */
@@ -239,6 +241,19 @@ export type ComplianceFramework =
   | "ccpa"
   | "fedramp"
   | "nist-csf";
+
+// ─────────────────────────────────────────────────────────
+// Intent capsules (0.4.0)
+// ─────────────────────────────────────────────────────────
+
+export interface IntentPolicy {
+  /** Every tool call must fall inside a valid, trusted intent capsule. */
+  required?: boolean;
+  /** A call outside the capsule: "ask" (default) needs approval; "deny" blocks it. */
+  onDrift?: "ask" | "deny";
+  /** Capsule file, relative to the project. Default: .weave/intent.json */
+  capsule?: string;
+}
 
 // ─────────────────────────────────────────────────────────
 // Verification / attestation

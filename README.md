@@ -78,6 +78,17 @@ npm install @weave_protocol/full
 
 ## 🆕 What's New
 
+### 🗓️ December 2026 update
+
+#### 🧭 Intent capsules: agents can't drift from what they were asked to do (Ward 0.3.15, Yoxallismus 0.3.0-beta)
+**What it does:** when you start a task, you sign what the agent may do this time: the goal, the files it may read or write, the URLs it may reach, and an expiry. Ward checks every tool call against it, in every harness Weave supports. A call outside it needs your approval, or is denied. The capsule is signed with a **post-quantum hybrid signature** (Ed25519 + ML-DSA-65, NIST FIPS 204) by a key the agent never holds, so the agent, or a prompt injection steering it, can't widen or rewrite its own intent. A missing, edited, expired or untrusted capsule is always denied. Checked end to end through the Claude Code adapter: in-scope reads pass, out-of-scope reads and requests to other hosts are held for approval, and tampered or missing capsules are denied. Set it up with `weave-ward intent keygen` and `weave-ward intent issue`; see [intent capsules](ward#intent-capsules-0315). Yoxallismus remains experimental and unaudited.
+
+#### 🔐 Yoxallismus 0.3.0-beta: post-quantum signatures
+Yoxallismus gains **hybrid signatures**: Ed25519 and ML-DSA-65 together, both required, so a signature made today can't be forged by a future quantum computer unless both algorithms fall. Each signature is bound to its purpose and to the whole key pair, and neither half works on its own. It uses NIST's standard algorithms through the library Yoxallismus already used, with no new dependency. See [Yoxallismus](yoxallismus).
+
+#### 🩹 Ward 0.3.14: quoted filesystem paths are enforced (security fix)
+In WARD.md, a filesystem rule written with a quoted path, such as `- read: "/repo/secrets/**"`, kept the quotes as part of the path and never matched. A quoted **deny** rule was silently not enforced. Quoted and unquoted paths now mean the same thing. URL and capability rules were not affected. If your WARD.md quotes any filesystem path, update Ward.
+
 ### 🗓️ November 2026 update — hardening
 
 #### 🔒 Sandboxed harnesses can't switch Ward off (Ward 0.3.13)
@@ -565,7 +576,7 @@ The packages that keep your agent within policy: declare it, enforce it across e
 
 | Package | Version | Description |
 |---|---|---|
-| [🛡️ @weave_protocol/ward](https://github.com/Tyox-all/Weave_Protocol/blob/main/ward) | 0.3.14 | **WARD.md** — agent security policy standard (parser, validator, runtime checks, shared tool-call evaluator, dashboard reporting) |
+| [🛡️ @weave_protocol/ward](https://github.com/Tyox-all/Weave_Protocol/blob/main/ward) | 0.3.15 | **WARD.md** — agent security policy standard (parser, validator, runtime checks, shared tool-call evaluator, dashboard reporting) |
 | [🛡️ @weave_protocol/adapter-claudecode](https://github.com/Tyox-all/Weave_Protocol/blob/main/adapter-claudecode) | 0.5.0 | **Claude Code adapter** — enforces WARD.md via PreToolUse hooks; Mund pre-install hooks for skills + MCP |
 | [🛡️ @weave_protocol/adapter-antigravity](https://github.com/Tyox-all/Weave_Protocol/blob/main/adapter-antigravity) | 0.5.0 | **Google Antigravity adapter** — enforces WARD.md across desktop, `agy` CLI, and SDK; Mund pre-install hooks |
 | [🛡️ @weave_protocol/adapter-msaf](https://github.com/Tyox-all/Weave_Protocol/blob/main/adapter-msaf) | 0.4.0 | **Microsoft Agent Framework adapter** — middleware-based WARD enforcement |
@@ -581,7 +592,7 @@ The packages that keep your agent within policy: declare it, enforce it across e
 | [🔍 @weave_protocol/hundredmen](https://github.com/Tyox-all/Weave_Protocol/blob/main/hundredmen) | 1.4.0 | **MCP proxy** — intercept, scan, gate tool calls; enforces WARD.md as first gate |
 | [🛡️ @weave_protocol/mund](https://github.com/Tyox-all/Weave_Protocol/blob/main/mund) | 0.7.0 | **Scanner** — secrets, PII, injection, MCP vetting, pre-install checks for skills + MCP (rug pulls), OSV dependency CVEs, SARIF, threat intel |
 | [🏛️ @weave_protocol/hord](https://github.com/Tyox-all/Weave_Protocol/blob/main/hord) | 0.3.2 | **Vault** — encrypted storage, sandboxing, capability tokens, attestation |
-| [🔐 @weave_protocol/yoxallismus](https://github.com/Tyox-all/Weave_Protocol/blob/main/yoxallismus) | **0.2.0-beta.1** | **Post-quantum cipher** — X25519 + ML-KEM-768 hybrid KEM · sealed boxes · cascade AEAD · Double Ratchet · locked `yoxall/2` format · ⚠️ NOT AUDITED |
+| [🔐 @weave_protocol/yoxallismus](https://github.com/Tyox-all/Weave_Protocol/blob/main/yoxallismus) | **0.3.0-beta.0** | **Post-quantum cipher** — X25519 + ML-KEM-768 hybrid KEM · Ed25519 + ML-DSA-65 hybrid signatures · intent capsules · sealed boxes · cascade AEAD · Double Ratchet · locked `yoxall/2` format · ⚠️ NOT AUDITED |
 | [⚖️ @weave_protocol/domere](https://github.com/Tyox-all/Weave_Protocol/blob/main/domere) | 1.7.0 | **Judge** — compliance (PCI-DSS, ISO27001, SOC2, HIPAA, GDPR, CCPA), blockchain anchoring |
 | [👥 @weave_protocol/witan](https://github.com/Tyox-all/Weave_Protocol/blob/main/witan) | **1.2.2** | **Council** — multi-agent consensus & governance, autonomous spending caps (Q4 v1.1) |
 | [🛂 @weave_protocol/tollere](https://github.com/Tyox-all/Weave_Protocol/blob/main/tollere) | 0.2.5 | **Customs** — supply chain security (npm, PyPI, Docker, IDE extensions, sandwich detection) |

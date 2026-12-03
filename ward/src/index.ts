@@ -40,6 +40,7 @@ export {
 } from "./enforcer/index.js";
 export type { Decision, CheckResult, RuntimeState } from "./enforcer/index.js";
 export { evaluateToolCall, protectedConfig } from "./enforcer/toolcall.js";
+export { checkIntent, intentFilePath, trustedIntentKeysPath, loadYoxallismus } from "./intent/index.js";
 export { checkOutboundData, classifyData, classifyCommandReferences, isModelEndpoint, destinationsOf } from "./enforcer/egress.js";
 export { detectPayment, explicitlyAllowed, checkSessionLimits, needsLedger } from "./enforcer/limits.js";
 export type { PaymentCall, LedgerEvent, LedgerSnapshot, PendingCall, LimitCheck } from "./enforcer/limits.js";

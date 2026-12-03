@@ -37,7 +37,7 @@ export interface ToolMapping {
 }
 
 export interface ToolCallCheck extends CheckResult {
-  type: "capability" | "filesystem" | "network" | "command" | "egress" | "payment" | "limits";
+  type: "capability" | "filesystem" | "network" | "command" | "egress" | "payment" | "limits" | "intent";
   /** The argument or command token this check covered */
   subject?: string;
 }

@@ -18,6 +18,8 @@ npm install @weave_protocol/ward
 
 ## 🆕 What's new
 
+**0.3.15: intent capsules.** Sign what an agent was asked to do, and have Ward hold it to that. A capsule is the task's goal and scope (capabilities, file paths, URLs, expiry), signed with a post-quantum hybrid signature by a key the agent never holds, so the agent, or a prompt injection steering it, can't widen or rewrite it. With an `## Intent` section in WARD.md, every tool call outside the capsule needs approval, or is denied. A capsule that is missing, edited, expired or from an untrusted key is always denied. See [intent capsules](#intent-capsules-0315). Nothing changes for policies without an `## Intent` section.
+
 **0.3.14: quoted filesystem paths are enforced (security fix).** In WARD.md, a filesystem rule with a quoted path, such as `- read: "/repo/secrets/**"`, kept the quotes as part of the path, so it never matched. A quoted **deny** rule was silently not enforced, and a quoted allow rule never allowed anything. Quoted and unquoted paths now mean the same thing. URL and capability rules were not affected. If your WARD.md quotes any filesystem path, update to 0.3.14.
 
 **0.3.13: works where `~/.weave` is read-only, and never turns a ledger error into allow.** Harness sandboxes such as Gemini CLI's and Qwen Code's on macOS make the home folder read-only for hooks. Before, if WARD.md set Behavioral Limits, Ward couldn't write its ledger there. It threw an error, and adapters that allow on errors let every call through, even ones the rules deny. Now Ward keeps its receipts, ledger and (if it doesn't exist yet) receipt key under the temp folder (`$TMPDIR/weave-<uid>`) when `~/.weave` can't be written. Paths set with `WEAVE_*` are used as given. If no folder can be written at all, a call the rules deny is still denied, and any other call is denied with the reason, because a limit Ward can't count must not become no limit.
@@ -251,6 +253,35 @@ evaluateToolCall(policy, tool, args, { classify: (text) => myFindings(text) }); 
 
 `checkOutboundData`, `classifyData`, `classifyCommandReferences` and `isModelEndpoint` are exported for hosts that don't use `evaluateToolCall`.
 
+### Intent capsules (0.3.15+)
+
+WARD.md says what an agent may ever do. An **intent capsule** says what it was asked to do **this time**, and Ward checks every tool call against both. It's built on [Yoxallismus](../yoxallismus) 0.3, which you install alongside Ward:
+
+```bash
+npm i @weave_protocol/yoxallismus           # optional peer dependency, needed only for intent
+
+weave-ward intent keygen                     # once: your issuer key, ~/.weave/keys/intent-issuer.json
+weave-ward intent issue --goal="Summarise the Q4 docs" \
+  --read='docs/**' --url='https://docs.example.com/**' --ttl=2h   # writes .weave/intent.json
+weave-ward intent show                       # check it and see what it allows
+```
+
+```markdown
+## Intent
+
+required: true
+on_drift: ask      # a call outside the capsule needs approval; "deny" blocks it
+```
+
+- **Signed by you, not the agent.** The capsule is signed with Ed25519 + ML-DSA-65 (both must verify) by a key the agent never holds. Issue capsules from your own shell, outside the agent's session. Editing the file breaks the signature.
+- **Scope:** `--read`, `--write`, `--list` (path globs, stored as absolute paths), `--url` (URL globs) and `--cap` (capabilities; if omitted, any capability WARD.md allows). Shell commands are checked for the paths and URLs in them, as in WARD.md. Optional `--agent=NAME` limits the capsule to WARD.md's `agent`.
+- **It only narrows WARD.md.** A call must pass both, so a capsule can never allow what WARD.md denies.
+- **Fails closed.** With `required: true`, a missing, edited, expired or wrong-agent capsule, one from an issuer key not in `~/.weave/trusted-intent-keys` (`weave-ward intent trust <file>` adds one), or Yoxallismus not being installed: every call is denied, with the reason.
+- **Recorded.** Drift appears in the decision's reasons and in Ward's signed receipts.
+- Settings: `WEAVE_INTENT_FILE` (capsule path; default `<project>/.weave/intent.json`, or `capsule:` in the section), `WEAVE_INTENT_TRUSTED_KEYS`, `WEAVE_INTENT_KEY_FILE`.
+
+Yoxallismus is **experimental and unaudited**. Ward loads it only when WARD.md has an `## Intent` section.
+
 ### Model endpoints by jurisdiction (0.3.10+)
 
 Ward knows the API hosts of the major model providers, and the jurisdiction of the company behind each:
@@ -430,6 +461,7 @@ to a typed sub-policy:
 | `## Multi-Agent` | Trust chain, isolation level, semantic drift threshold |
 | `## Compliance` | SOC2 / HIPAA / GDPR / CCPA / ISO27001 / PCI-DSS frameworks |
 | `## Verification` | Attestation backend (Dōmere), blockchain, frequency |
+| `## Intent` | Require a signed intent capsule; what to do on drift (0.3.15+) |
 | `## Threat Model` | Which threats this policy is designed against |
 | `## Incident Response` | What to do when a violation occurs |
 
@@ -448,6 +480,10 @@ weave-ward sign <file>        Sign a WARD.md (0.3.8+); weave-ward verify <file> 
 weave-ward receipts verify    Verify a receipt log (--checkpoints=FILE to check against checkpoints)
 weave-ward receipts checkpoint  Sign a log's head, to keep or anchor elsewhere (0.3.9+)
 weave-ward receipts key       Print the public key that signs this machine's receipts
+weave-ward intent keygen      Create your intent-capsule issuer key (0.3.15+)
+weave-ward intent issue       Sign what the agent may do this time: --goal, --read, --write, --url, --cap, --ttl
+weave-ward intent show        Check a capsule and print what it allows
+weave-ward intent trust <f>   Trust another issuer's public key
 weave-ward help               Show help
 ```
 
