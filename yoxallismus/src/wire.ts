@@ -13,6 +13,7 @@
 import type { HybridCiphertext } from './types.js';
 import type { SealedMessage, SealMode } from './sealed.js';
 import type { DoubleRatchetSession, RatchetMessage } from './double-ratchet.js';
+import { SIG_ALG, ED25519_PUB, ED25519_SIG, MLDSA_PUB, MLDSA_SIG, SEED, signingKeyFromSeeds, keyIdOf, type HybridVerifyKey, type HybridSigningKey, type HybridSignature } from './sig.js';
 
 export const WIRE_VERSION_2 = 'yoxall/2';
 
@@ -119,4 +120,45 @@ export function deserializeSession(str: string): DoubleRatchetSession {
     skipped: new Map(((j.skipped as Array<[string, string]>) ?? []).map(([k, v]) => [k, u8(v, 'skipped', 32)])),
     pendingHandshake: j.pendingHandshake ? kemIn(j.pendingHandshake as Record<string, unknown>) : null,
   };
+}
+
+// ─── Hybrid signatures (added in 0.3.0-beta.0; new types, nothing changed) ──
+
+
+/** Public: `yoxall-sig-pub` */
+export function serializeVerifyKey(k: HybridVerifyKey): string {
+  return JSON.stringify({ _type: 'yoxall-sig-pub', _version: WIRE_VERSION_2, alg: SIG_ALG, keyId: keyIdOf(k), ed25519: b64(k.ed25519PublicKey), mldsa: b64(k.mldsaPublicKey) });
+}
+
+export function deserializeVerifyKey(s: string): HybridVerifyKey {
+  const j = parse(s, 'yoxall-sig-pub');
+  if (j.alg !== SIG_ALG) throw new Error(`yoxall/2: unknown signature algorithm ${j.alg}`);
+  const k = { ed25519PublicKey: u8(j.ed25519, 'ed25519', ED25519_PUB), mldsaPublicKey: u8(j.mldsa, 'mldsa', MLDSA_PUB) };
+  if (j.keyId !== undefined && j.keyId !== keyIdOf(k)) throw new Error('yoxall/2: keyId does not match the key');
+  return k;
+}
+
+/** SECRET: `yoxall-sig-secret`. Holds both seeds; store it like any private key. */
+export function serializeSigningKey(k: HybridSigningKey): string {
+  return JSON.stringify({ _type: 'yoxall-sig-secret', _version: WIRE_VERSION_2, alg: SIG_ALG, keyId: keyIdOf(k), ed25519Seed: b64(k.ed25519Seed), mldsaSeed: b64(k.mldsaSeed) });
+}
+
+export function deserializeSigningKey(s: string): HybridSigningKey {
+  const j = parse(s, 'yoxall-sig-secret');
+  if (j.alg !== SIG_ALG) throw new Error(`yoxall/2: unknown signature algorithm ${j.alg}`);
+  const k = signingKeyFromSeeds(u8(j.ed25519Seed, 'ed25519Seed', SEED), u8(j.mldsaSeed, 'mldsaSeed', SEED));
+  if (j.keyId !== undefined && j.keyId !== keyIdOf(k)) throw new Error('yoxall/2: keyId does not match the seeds');
+  return k;
+}
+
+/** `yoxall-sig`. keyId names the signer's key, for lookup only: verify() is what checks it. */
+export function serializeSignature(sig: HybridSignature, signer: HybridVerifyKey): string {
+  return JSON.stringify({ _type: 'yoxall-sig', _version: WIRE_VERSION_2, alg: SIG_ALG, ctx: sig.context, keyId: keyIdOf(signer), ed25519: b64(sig.ed25519), mldsa: b64(sig.mldsa) });
+}
+
+export function deserializeSignature(s: string): HybridSignature & { keyId?: string } {
+  const j = parse(s, 'yoxall-sig');
+  if (j.alg !== SIG_ALG) throw new Error(`yoxall/2: unknown signature algorithm ${j.alg}`);
+  if (typeof j.ctx !== 'string') throw new Error('yoxall/2: missing field "ctx"');
+  return { context: j.ctx, ed25519: u8(j.ed25519, 'ed25519', ED25519_SIG), mldsa: u8(j.mldsa, 'mldsa', MLDSA_SIG), ...(typeof j.keyId === 'string' ? { keyId: j.keyId } : {}) };
 }
