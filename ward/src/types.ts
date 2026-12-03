@@ -44,8 +44,10 @@ export interface WardPolicy {
   compliance?: CompliancePolicy;
   /** Required verification/attestation parameters. */
   verification?: VerificationPolicy;
-  /** Signed intent capsules: what the agent was asked to do (0.4.0). */
+  /** Signed intent capsules: what the agent was asked to do (0.3.15). */
   intent?: IntentPolicy;
+  /** Write journal: before and after contents of each write, revertible (0.3.17). */
+  journal?: JournalPolicy;
   /** Threat model declaration. */
   threatModel?: ThreatModelPolicy;
   /** What to do when policy is violated. */
@@ -243,7 +245,20 @@ export type ComplianceFramework =
   | "nist-csf";
 
 // ─────────────────────────────────────────────────────────
-// Intent capsules (0.4.0)
+// Write journal (0.3.17)
+// ─────────────────────────────────────────────────────────
+
+export interface JournalPolicy {
+  /** Record the before and after contents of every file write Ward allows. */
+  enabled?: boolean;
+  /** Seal stored contents with Yoxallismus (needs @weave_protocol/yoxallismus). */
+  encrypt?: boolean;
+  /** Largest file whose contents are kept (KB); bigger files get a hash only. Default 1024. */
+  maxFileKb?: number;
+}
+
+// ─────────────────────────────────────────────────────────
+// Intent capsules (0.3.15)
 // ─────────────────────────────────────────────────────────
 
 export interface IntentPolicy {

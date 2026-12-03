@@ -15,6 +15,7 @@ import { parseWard, parseAndValidate } from "./parser/index.js";
 import type { WardPolicy } from "./types.js";
 import { verifyReceiptLog, receiptLogPath, loadReceiptKeys, receiptKeyPath, createCheckpoint, readCheckpoints, type ReceiptCheckpoint } from "./receipts/index.js";
 import { runIntent } from "./intent/cli.js";
+import { runJournal } from "./journal/cli.js";
 import { signPolicySource, checkPolicySignature, loadPolicySigningKey, policyKeyPath, trustedPolicyKeys, trustedKeysPath } from "./signing/index.js";
 
 // ─────────────────────────────────────────────────────────
@@ -58,6 +59,9 @@ function help(): void {
   console.log(`  ${c.cyan}intent issue${c.reset} ${c.gray}--goal=TEXT [--read=GLOB] [--write=GLOB] [--url=GLOB] [--cap=NAME] [--ttl=2h]${c.reset}  Sign what the agent may do`);
   console.log(`  ${c.cyan}intent show${c.reset} ${c.gray}[file]${c.reset}         Check a capsule and print what it allows`);
   console.log(`  ${c.cyan}intent trust${c.reset} ${c.gray}<file>${c.reset}        Trust another issuer's public key`);
+  console.log(`  ${c.cyan}journal${c.reset} ${c.gray}[--session=ID]${c.reset}      History of the agent's file writes (## Journal)`);
+  console.log(`  ${c.cyan}journal diff${c.reset} ${c.gray}<id>${c.reset}          What one write changed`);
+  console.log(`  ${c.cyan}journal revert${c.reset} ${c.gray}<id> | --session=ID${c.reset}  Put files back as they were`);
   console.log(`  ${c.cyan}help${c.reset}                       Show this message\n`);
   console.log(`${c.bold}Examples:${c.reset}`);
   console.log(`  ${c.gray}$${c.reset} weave-ward init`);
@@ -567,6 +571,9 @@ async function main(): Promise<void> {
         break;
       case "intent":
         code = runIntent(rest);
+        break;
+      case "journal":
+        code = runJournal(rest);
         break;
       case "verify":
         code = runVerify(rest);

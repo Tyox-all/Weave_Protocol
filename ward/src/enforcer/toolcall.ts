@@ -156,6 +156,26 @@ function* entries(input: Record<string, unknown>, test: (key: string) => boolean
   }
 }
 
+/**
+ * The files a tool call reads, writes, lists or deletes, worked out exactly
+ * as the evaluator does (same mappings, argument names and op inference).
+ * Paths inside shell commands aren't included: which files a command
+ * changes can't be known in advance. (Ward 0.3.17, for the write journal.)
+ */
+export function fileTargets(
+  toolName: string,
+  args: Record<string, unknown> | undefined,
+  opts: EvaluateOptions = {},
+): Array<{ op: FilesystemOp; path: string }> {
+  const input = args ?? {};
+  const mapping: ToolMapping = opts.mappings?.[toolName] ?? { capability: toolName };
+  const defaultOp = mapping.fsOp ?? inferFsOp(`${mapping.capability} ${toolName}`);
+  return pathArgs(input, mapping).map(({ key, value }) => ({
+    op: key === mapping.pathField ? defaultOp : DEST_KEY.test(key) ? "write" : SOURCE_KEY.test(key) ? "read" : defaultOp,
+    path: resolvePath(value, opts.cwd),
+  }));
+}
+
 function pathArgs(input: Record<string, unknown>, m: ToolMapping) {
   return [...entries(input, (k) => PATH_KEY.test(k), m.pathField)].filter((e) => e.value !== "" && !looksLikeUrl(e.value));
 }
