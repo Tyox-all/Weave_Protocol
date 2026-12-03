@@ -1,7 +1,7 @@
 {
   "name": "@weave_protocol/ward",
   "version": "0.3.14",
-  "description": "WARD.md \u2014 the agent security policy standard. Define what your agents can and cannot do, version-controlled alongside AGENTS.md and SKILL.md.",
+  "description": "WARD.md — the agent security policy standard. Define what your agents can and cannot do, version-controlled alongside AGENTS.md and SKILL.md.",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -48,7 +48,8 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "@weave_protocol/yoxallismus": "0.3.0-beta.0"
   },
   "engines": {
     "node": ">=18.0.0"
@@ -83,5 +84,13 @@
       "default": "./dist/signing/index.js"
     },
     "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "@weave_protocol/yoxallismus": ">=0.3.0-beta.0"
+  },
+  "peerDependenciesMeta": {
+    "@weave_protocol/yoxallismus": {
+      "optional": true
+    }
   }
 }
