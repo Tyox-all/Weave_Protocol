@@ -87,7 +87,7 @@ npm install @weave_protocol/full
 Yoxallismus gains **hybrid signatures**: Ed25519 and ML-DSA-65 together, both required, so a signature made today can't be forged by a future quantum computer unless both algorithms fall. Each signature is bound to its purpose and to the whole key pair, and neither half works on its own. It uses NIST's standard algorithms through the library Yoxallismus already used, with no new dependency. See [Yoxallismus](yoxallismus).
 
 #### 🩹 Ward 0.3.14: quoted filesystem paths are enforced (security fix)
-In WARD.md, a filesystem rule written with a quoted path, such as `- read: "/repo/secrets/**"`, kept the quotes as part of the path and never matched. A quoted **deny** rule was silently not enforced. Quoted and unquoted paths now mean the same thing. URL and capability rules were not affected. If your WARD.md quotes any filesystem path, update Ward.
+In WARD.md, a filesystem rule written with a quoted path, such as `- read: "/repo/secrets/**"`, kept the quotes as part of the path and never matched. A quoted **deny** rule was silently not enforced. Quoted and unquoted paths now mean the same thing. URL and capability rules were not affected. If your WARD.md quotes any filesystem path, update Ward. Published as [GHSA-55cx-phgx-cvwj](https://github.com/Tyox-all/Weave_Protocol/security/advisories/GHSA-55cx-phgx-cvwj): every security fix here gets a public advisory ([SECURITY.md](SECURITY.md#disclosure)).
 
 ### 🗓️ November 2026 update — hardening
 

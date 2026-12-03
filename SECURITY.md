@@ -83,6 +83,16 @@ Tollere itself is the canonical answer for "is this package safe to install?" Fo
 - The publish pipeline runs through GitHub Actions trusted publishing — **no long-lived npm tokens**
 - Dependency updates from Dependabot: patch and minor updates merge only after every CI and dependents check passes; major updates are reviewed by hand
 
+## Disclosure
+
+Every security vulnerability fixed in Weave Protocol gets a **published, public** [GitHub security advisory](https://github.com/Tyox-all/Weave_Protocol/security/advisories), once the fixed version is released and verified on npm. We don't keep advisories as private drafts, and we don't fix vulnerabilities silently. Advisories feed `npm audit` and Dependabot, so anyone on an affected version is told to update.
+
+Published advisories:
+
+| Advisory | Package | Affected | Fixed in | Severity |
+|---|---|---|---|---|
+| [GHSA-55cx-phgx-cvwj](https://github.com/Tyox-all/Weave_Protocol/security/advisories/GHSA-55cx-phgx-cvwj): quoted filesystem paths in WARD.md were not enforced | `@weave_protocol/ward` | < 0.3.14 | 0.3.14 | High |
+
 ## Hall of Fame
 
 Researchers who responsibly disclose vulnerabilities will be credited here (with permission) once fixes are released.
