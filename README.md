@@ -127,7 +127,7 @@ In each, Ward blocked a read of `secrets/` and a `curl` to an unlisted host, and
 
 **Not covered yet:**
 - **CodeBuddy IDE and its editor plugins:** we found no documented hooks.
-- **Qoder IDE and JetBrains plugin:** they read the same `.qoder/settings.json`, but they may send their own tool names (such as `run_in_terminal`), which adapter-qoder doesn't map yet.
+- **Qoder IDE and JetBrains plugin:** they read the same `.qoder/settings.json`. Their native tool names (such as `run_in_terminal`) are mapped from adapter-qoder 0.1.1, but not yet checked live in the IDE.
 - **TRAE's China build:** `weave-trae init` installs into `~/.trae-cn` too, but we haven't run it.
 - **Web and cloud agents, from any vendor:** their tool calls run on the vendor's servers, where no local hook runs.
 
@@ -586,7 +586,7 @@ The packages that keep your agent within policy: declare it, enforce it across e
 | [🛡️ @weave_protocol/adapter-cursor](https://github.com/Tyox-all/Weave_Protocol/blob/main/adapter-cursor) | 0.3.0 | **Cursor adapter** — enforces WARD.md via Cursor's agent hooks (shell, file, MCP and tool calls) |
 | [🛡️ @weave_protocol/adapter-qwencode](https://github.com/Tyox-all/Weave_Protocol/blob/main/adapter-qwencode) | 0.1.0 | **Qwen Code adapter** — enforces WARD.md via Qwen Code's PreToolUse hook (shell, file, web, MCP and deferred tool calls) |
 | [🛡️ @weave_protocol/adapter-codebuddy](https://github.com/Tyox-all/Weave_Protocol/blob/main/adapter-codebuddy) | 0.1.0 | **CodeBuddy Code adapter** — enforces WARD.md via Tencent CodeBuddy Code's PreToolUse hook |
-| [🛡️ @weave_protocol/adapter-qoder](https://github.com/Tyox-all/Weave_Protocol/blob/main/adapter-qoder) | 0.1.0 | **Qoder adapter** — enforces WARD.md via Alibaba Qoder CLI's PreToolUse hook |
+| [🛡️ @weave_protocol/adapter-qoder](https://github.com/Tyox-all/Weave_Protocol/blob/main/adapter-qoder) | 0.1.1 | **Qoder adapter** — enforces WARD.md via Alibaba Qoder CLI's PreToolUse hook |
 | [🛡️ @weave_protocol/adapter-trae](https://github.com/Tyox-all/Weave_Protocol/blob/main/adapter-trae) | 0.1.1 | **TRAE adapter** — enforces WARD.md via ByteDance TRAE's PreToolUse hook |
 | [🌐 @weave_protocol/browser](https://github.com/Tyox-all/Weave_Protocol/blob/main/browser) | 0.3.1 | **Browser agent security** — runtime IPI scanner (33 patterns) for headless agents |
 | [🔍 @weave_protocol/hundredmen](https://github.com/Tyox-all/Weave_Protocol/blob/main/hundredmen) | 1.4.0 | **MCP proxy** — intercept, scan, gate tool calls; enforces WARD.md as first gate |

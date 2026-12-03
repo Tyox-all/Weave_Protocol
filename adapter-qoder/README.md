@@ -20,7 +20,7 @@ Then restart Qoder CLI. Add a `WARD.md` to your project (`npx @weave_protocol/wa
 
 The hook uses Ward's shared evaluator, so the rules match the other adapters exactly. That includes session and spend limits, the payment guard, outbound-data checks, model endpoints by jurisdiction, signed policies and decision receipts.
 
-- **Capability:** the tool's WARD capability (`Bash` → `shell_exec`, `Read` → `file_read`, `Write`/`Edit` → `file_write`, …) or its raw name.
+- **Capability:** the tool's WARD capability (`Bash` → `shell_exec`, `Read` → `file_read`, `Write`/`Edit` → `file_write`, …) or its raw name. The Qoder IDE and JetBrains plugin's native names map to the same capabilities (`run_in_terminal` → `shell_exec`, `search_replace`/`create_file`/`edit_file` → `file_write`, `delete_file` → `file_delete`, `read_file`, `grep_code`, `list_dir`, `fetch_content`, …), so a rule holds whichever name the IDE reports.
 - **Arguments:** every path and URL argument, with `..` and `~` normalized.
 - **Shell commands:** every URL and every absolute or `~` path in `Bash`.
 - **MCP tools** (`mcp__<server>__<tool>`): by name, plus their path and URL arguments.
@@ -77,7 +77,11 @@ Two things we learned in the app:
 - **It runs each new chat in an empty folder of its own** (`~/Documents/Qoder/…`), where your project's `.qoder/settings.json` and WARD.md aren't present. Add the project with **Workspaces > ＋** and start tasks inside it, or install the hook user-wide with `weave-qoder init`. Restart the app after any hook change.
 - **The agent reads WARD.md and holds back on its own.** That's good, but it means a test where the agent can read the policy proves nothing about Ward. For the curl check, we kept the policy outside the workspace with `WEAVE_WARD_PATH`, so only Ward could stop the call.
 
-Not checked yet: the Qoder IDE and JetBrains plugin, which Qoder's [IDE hooks docs](https://docs.qoder.com/extensions/hooks) cover. Those docs say they also accept native tool names such as `run_in_terminal`, which this adapter doesn't map yet.
+**Qoder IDE and JetBrains plugin: fixed in 0.1.1.** Their hooks can report a tool by its native name (`run_in_terminal`) instead of its Claude Code-compatible one (`Bash`). Qoder's own [hooks docs](https://docs.qoder.com/extensions/hooks) show both, and their one captured log uses the native name. 0.1.0 didn't map native names, and two policies failed open:
+- `run_in_terminal` escaped a `deny: shell_exec` capability rule;
+- `search_replace` was checked as a read, so it could edit files that only had read access.
+
+Path, URL and shell-command checks were unaffected. 0.1.1 maps every native name in Qoder's tool table to the same capability and file operation as its compatible name, and tests check each pair is decided identically. Not yet live-checked in the IDE itself: the IDE isn't installed here.
 
 ## 🕸️ Part of Weave Protocol
 
