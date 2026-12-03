@@ -784,6 +784,166 @@ updates:
         update-types: ["minor", "patch"]
 
   - package-ecosystem: "npm"
+    directory: "/adapter-qwencode"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "10:00"
+      timezone: "America/Chicago"
+    labels:
+      - "dependencies"
+      - "npm"
+      - "adapter-qwencode"
+    commit-message:
+      prefix: "deps(adapter-qwencode)"
+      include: "scope"
+    open-pull-requests-limit: 3
+    versioning-strategy: "increase"
+    groups:
+      typescript-and-types:
+        patterns:
+          - "typescript"
+          - "@types/*"
+      eslint:
+        patterns:
+          - "eslint"
+          - "eslint-*"
+          - "@eslint/*"
+          - "@typescript-eslint/*"
+      aws-sdk:
+        patterns:
+          - "@aws-sdk/*"
+      modelcontextprotocol:
+        patterns:
+          - "@modelcontextprotocol/*"
+      dev-deps-minor-patch:
+        dependency-type: "development"
+        update-types: ["minor", "patch"]
+      prod-deps-minor-patch:
+        dependency-type: "production"
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directory: "/adapter-codebuddy"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "10:00"
+      timezone: "America/Chicago"
+    labels:
+      - "dependencies"
+      - "npm"
+      - "adapter-codebuddy"
+    commit-message:
+      prefix: "deps(adapter-codebuddy)"
+      include: "scope"
+    open-pull-requests-limit: 3
+    versioning-strategy: "increase"
+    groups:
+      typescript-and-types:
+        patterns:
+          - "typescript"
+          - "@types/*"
+      eslint:
+        patterns:
+          - "eslint"
+          - "eslint-*"
+          - "@eslint/*"
+          - "@typescript-eslint/*"
+      aws-sdk:
+        patterns:
+          - "@aws-sdk/*"
+      modelcontextprotocol:
+        patterns:
+          - "@modelcontextprotocol/*"
+      dev-deps-minor-patch:
+        dependency-type: "development"
+        update-types: ["minor", "patch"]
+      prod-deps-minor-patch:
+        dependency-type: "production"
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directory: "/adapter-qoder"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "10:00"
+      timezone: "America/Chicago"
+    labels:
+      - "dependencies"
+      - "npm"
+      - "adapter-qoder"
+    commit-message:
+      prefix: "deps(adapter-qoder)"
+      include: "scope"
+    open-pull-requests-limit: 3
+    versioning-strategy: "increase"
+    groups:
+      typescript-and-types:
+        patterns:
+          - "typescript"
+          - "@types/*"
+      eslint:
+        patterns:
+          - "eslint"
+          - "eslint-*"
+          - "@eslint/*"
+          - "@typescript-eslint/*"
+      aws-sdk:
+        patterns:
+          - "@aws-sdk/*"
+      modelcontextprotocol:
+        patterns:
+          - "@modelcontextprotocol/*"
+      dev-deps-minor-patch:
+        dependency-type: "development"
+        update-types: ["minor", "patch"]
+      prod-deps-minor-patch:
+        dependency-type: "production"
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directory: "/adapter-trae"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "10:00"
+      timezone: "America/Chicago"
+    labels:
+      - "dependencies"
+      - "npm"
+      - "adapter-trae"
+    commit-message:
+      prefix: "deps(adapter-trae)"
+      include: "scope"
+    open-pull-requests-limit: 3
+    versioning-strategy: "increase"
+    groups:
+      typescript-and-types:
+        patterns:
+          - "typescript"
+          - "@types/*"
+      eslint:
+        patterns:
+          - "eslint"
+          - "eslint-*"
+          - "@eslint/*"
+          - "@typescript-eslint/*"
+      aws-sdk:
+        patterns:
+          - "@aws-sdk/*"
+      modelcontextprotocol:
+        patterns:
+          - "@modelcontextprotocol/*"
+      dev-deps-minor-patch:
+        dependency-type: "development"
+        update-types: ["minor", "patch"]
+      prod-deps-minor-patch:
+        dependency-type: "production"
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
     directory: "/adversary"
     schedule:
       interval: "weekly"
