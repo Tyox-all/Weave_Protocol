@@ -77,11 +77,11 @@ Two things we learned in the app:
 - **It runs each new chat in an empty folder of its own** (`~/Documents/Qoder/…`), where your project's `.qoder/settings.json` and WARD.md aren't present. Add the project with **Workspaces > ＋** and start tasks inside it, or install the hook user-wide with `weave-qoder init`. Restart the app after any hook change.
 - **The agent reads WARD.md and holds back on its own.** That's good, but it means a test where the agent can read the policy proves nothing about Ward. For the curl check, we kept the policy outside the workspace with `WEAVE_WARD_PATH`, so only Ward could stop the call.
 
-**Qoder IDE and JetBrains plugin: fixed in 0.1.1.** Their hooks can report a tool by its native name (`run_in_terminal`) instead of its Claude Code-compatible one (`Bash`). Qoder's own [hooks docs](https://docs.qoder.com/extensions/hooks) show both, and their one captured log uses the native name. 0.1.0 didn't map native names, and two policies failed open:
+**Qoder IDE and JetBrains plugin: fixed in 0.1.2.** Their hooks don't always use the names Qoder's [hooks docs](https://docs.qoder.com/extensions/hooks) list. The docs give native names (`run_in_terminal`, `search_replace`) and Claude Code-compatible ones (`Bash`, `Edit`), but a live check in the IDE showed it sending **`SearchReplace`** for an edit. 0.1.0 mapped neither native name, and two policies failed open:
 - `run_in_terminal` escaped a `deny: shell_exec` capability rule;
-- `search_replace` was checked as a read, so it could edit files that only had read access.
+- an edit (`search_replace` / `SearchReplace`) was checked as a read, so it could change files that only had read access.
 
-Path, URL and shell-command checks were unaffected. 0.1.1 maps every native name in Qoder's tool table to the same capability and file operation as its compatible name, and tests check each pair is decided identically. Not yet live-checked in the IDE itself: the IDE isn't installed here. Advisory: [GHSA-83gf-j63m-v8h5](https://github.com/Tyox-all/Weave_Protocol/security/advisories/GHSA-83gf-j63m-v8h5).
+0.1.1 mapped the documented native names but not `SearchReplace`, and the live check still got an edit through. **0.1.2** matches tool names ignoring case, `_` and `-` (MCP tools excepted), and Ward 0.3.16 treats any unmapped tool named for replacing, patching or updating as a write. Path, URL and shell-command checks were never affected. Live-checked in the Qoder IDE: a shell command was denied (`Bash`), reads were allowed (`Read`), and the edit is re-checked after this release. Advisory: [GHSA-83gf-j63m-v8h5](https://github.com/Tyox-all/Weave_Protocol/security/advisories/GHSA-83gf-j63m-v8h5).
 
 ## 🕸️ Part of Weave Protocol
 

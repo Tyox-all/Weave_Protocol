@@ -92,7 +92,7 @@ Published advisories:
 | Advisory | Package | Affected | Fixed in | Severity |
 |---|---|---|---|---|
 | [GHSA-55cx-phgx-cvwj](https://github.com/Tyox-all/Weave_Protocol/security/advisories/GHSA-55cx-phgx-cvwj): quoted filesystem paths in WARD.md were not enforced | `@weave_protocol/ward` | < 0.3.14 | 0.3.14 | High |
-| [GHSA-83gf-j63m-v8h5](https://github.com/Tyox-all/Weave_Protocol/security/advisories/GHSA-83gf-j63m-v8h5): Qoder IDE native tool names bypassed capability and write rules | `@weave_protocol/adapter-qoder` | < 0.1.1 | 0.1.1 | Moderate |
+| [GHSA-83gf-j63m-v8h5](https://github.com/Tyox-all/Weave_Protocol/security/advisories/GHSA-83gf-j63m-v8h5): Qoder IDE native tool names bypassed capability and write rules | `@weave_protocol/adapter-qoder` | < 0.1.2 | 0.1.2 (0.1.1 was incomplete) | Moderate |
 
 ## Hall of Fame
 

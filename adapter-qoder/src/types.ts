@@ -89,6 +89,23 @@ export const TOOL_MAPPINGS: Record<string, ToolMapping> = {
   update_memory: { capability: 'memory_write' },
 };
 
+/** Case and separators removed: search_replace, SearchReplace and SEARCH-REPLACE all become "searchreplace". */
+const canonical = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+const BY_CANONICAL = new Map(Object.entries(TOOL_MAPPINGS).map(([name, m]) => [canonical(name), m]));
+
+/**
+ * The mapping for a tool, however Qoder spells its name (0.1.2). The Qoder
+ * IDE has been seen sending `SearchReplace`, while its docs list
+ * `search_replace` and `Edit`, so names are matched ignoring case, `_` and
+ * `-`. MCP tools (`mcp__server__tool`) are never matched to a built-in.
+ */
+export function lookupMapping(name: string): ToolMapping | undefined {
+  if (TOOL_MAPPINGS[name]) return TOOL_MAPPINGS[name];
+  if (name.startsWith('mcp__')) return undefined;
+  return BY_CANONICAL.get(canonical(name));
+}
+
 /** One PreToolUse entry in settings.json. */
 export interface HookEntry {
   matcher?: string;

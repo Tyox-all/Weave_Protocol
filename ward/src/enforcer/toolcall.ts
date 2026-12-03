@@ -279,7 +279,7 @@ function inferFsOp(name: string): FilesystemOp {
   const words = new Set(snake(name).split(/[^a-z0-9]+/));
   const has = (...w: string[]) => w.some((x) => words.has(x));
   if (has("delete", "remove", "rm", "unlink", "rmdir")) return "delete";
-  if (has("write", "create", "save", "edit", "append", "put", "upload", "move", "mv", "copy", "cp", "rename")) return "write";
+  if (has("write", "create", "save", "edit", "append", "put", "upload", "move", "mv", "copy", "cp", "rename", "replace", "patch", "insert", "update", "modify", "overwrite")) return "write";
   if (has("execute", "exec", "run", "spawn")) return "execute";
   if (has("list", "ls", "readdir", "glob")) return "list";
   return "read";
