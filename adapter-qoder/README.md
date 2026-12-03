@@ -81,7 +81,7 @@ Two things we learned in the app:
 - `run_in_terminal` escaped a `deny: shell_exec` capability rule;
 - `search_replace` was checked as a read, so it could edit files that only had read access.
 
-Path, URL and shell-command checks were unaffected. 0.1.1 maps every native name in Qoder's tool table to the same capability and file operation as its compatible name, and tests check each pair is decided identically. Not yet live-checked in the IDE itself: the IDE isn't installed here.
+Path, URL and shell-command checks were unaffected. 0.1.1 maps every native name in Qoder's tool table to the same capability and file operation as its compatible name, and tests check each pair is decided identically. Not yet live-checked in the IDE itself: the IDE isn't installed here. Advisory: [GHSA-83gf-j63m-v8h5](https://github.com/Tyox-all/Weave_Protocol/security/advisories/GHSA-83gf-j63m-v8h5).
 
 ## 🕸️ Part of Weave Protocol
 
