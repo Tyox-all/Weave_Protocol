@@ -18,6 +18,8 @@ npm install @weave_protocol/ward
 
 ## 🆕 What's new
 
+**0.3.16: unmapped editing tools are checked as writes.** A tool Ward has no mapping for gets its file operation from its name. Names with *replace*, *patch*, *insert*, *update*, *modify* or *overwrite* now count as writes, alongside *write*, *edit* and the rest. Before, the Qoder IDE's `SearchReplace` was checked as a read, so it could edit files that only had read access. Part of the fix for [GHSA-83gf-j63m-v8h5](https://github.com/Tyox-all/Weave_Protocol/security/advisories/GHSA-83gf-j63m-v8h5).
+
 **0.3.15: intent capsules.** Sign what an agent was asked to do, and have Ward hold it to that. A capsule is the task's goal and scope (capabilities, file paths, URLs, expiry), signed with a post-quantum hybrid signature by a key the agent never holds, so the agent, or a prompt injection steering it, can't widen or rewrite it. With an `## Intent` section in WARD.md, every tool call outside the capsule needs approval, or is denied. A capsule that is missing, edited, expired or from an untrusted key is always denied. See [intent capsules](#intent-capsules-0315). Nothing changes for policies without an `## Intent` section.
 
 **0.3.14: quoted filesystem paths are enforced (security fix).** In WARD.md, a filesystem rule with a quoted path, such as `- read: "/repo/secrets/**"`, kept the quotes as part of the path, so it never matched. A quoted **deny** rule was silently not enforced, and a quoted allow rule never allowed anything. Quoted and unquoted paths now mean the same thing. URL and capability rules were not affected. If your WARD.md quotes any filesystem path, update to 0.3.14. Advisory: [GHSA-55cx-phgx-cvwj](https://github.com/Tyox-all/Weave_Protocol/security/advisories/GHSA-55cx-phgx-cvwj).

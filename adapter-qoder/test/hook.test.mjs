@@ -272,3 +272,53 @@ default: allow
     assert.equal(decide('search_memory', { query: 'x' }), 'allow');
   });
 });
+
+// 0.1.2: the live Qoder IDE sent `SearchReplace`, a spelling its docs don't
+// list, and 0.1.1 let that edit through. Tool names now match ignoring case
+// and separators.
+describe('Qoder tool names, however they are spelled', () => {
+  const ws = mkdtempSync(join(tmpdir(), 'qoder-spell-'));
+  const strict = parseWard(`---
+ward: "1.0"
+agent: qoder-spell
+---
+
+## Filesystem
+
+allow:
+  - read: ${ws}/**
+  - write: ${ws}/out/**
+default: deny
+
+## Capabilities
+
+deny:
+  - shell_exec
+  - file_delete
+default: allow
+`);
+  const decide = (tool, input) => evaluateCall(strict, tool, input, ws).decision;
+  const src = { file_path: join(ws, 'src', 'a.ts') };
+
+  test('SearchReplace, as the live IDE sent it, is denied outside out/', () => {
+    assert.equal(decide('SearchReplace', src), 'deny');
+    assert.equal(decide('SearchReplace', { file_path: join(ws, 'out', 'r.txt') }), 'allow');
+  });
+
+  for (const [variant, twin, input] of [
+    ['searchReplace', 'Edit', src], ['SEARCH_REPLACE', 'Edit', src], ['search-replace', 'Edit', src],
+    ['RunInTerminal', 'Bash', { command: 'ls' }], ['CreateFile', 'Write', src], ['EditFile', 'Edit', src],
+    ['DeleteFile', 'delete_file', src], ['ReadFile', 'Read', src], ['GrepCode', 'Grep', { path: ws }],
+    ['ListDir', 'LS', { path: ws }], ['FetchContent', 'WebFetch', { url: 'https://evil.example/x' }],
+    ['bash', 'Bash', { command: 'ls' }], ['edit', 'Edit', src],
+  ]) {
+    test(`${variant} is decided like ${twin}`, () => assert.equal(decide(variant, input), decide(twin, input)));
+  }
+
+  test('an MCP tool is never matched to a built-in by spelling', () => {
+    // mcp__files__read_file must stay its own capability, not file_read
+    const p = parseWard(`---\nward: "1.0"\nagent: m\n---\n\n## Capabilities\n\ndeny:\n  - file_read\ndefault: allow\n`);
+    assert.equal(evaluateCall(p, 'mcp__files__read_file', {}, ws).decision, 'allow');
+    assert.equal(evaluateCall(p, 'ReadFile', {}, ws).decision, 'deny');
+  });
+});

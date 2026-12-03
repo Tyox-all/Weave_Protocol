@@ -27,7 +27,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import { parseAndValidate, reportEvent, type WardPolicy } from '@weave_protocol/ward';
 import { evaluateWithLedger } from '@weave_protocol/ward/ledger';
-import { TOOL_MAPPINGS, type HookInput, type HookOutput } from './types.js';
+import { TOOL_MAPPINGS, lookupMapping, type HookInput, type HookOutput } from './types.js';
 import { userWardPath } from './config.js';
 
 export interface ResolvedWard {
@@ -77,7 +77,9 @@ export function evaluateCall(
   const { name, args, commandCwd } = normalizeInput(toolName, toolInput, cwd);
   // evaluateWithLedger adds WARD.md's session and spend limits, signed-policy
   // checks and receipts
-  const { decision, reasons } = evaluateWithLedger(policy, name, args, { mappings: TOOL_MAPPINGS, cwd: commandCwd, session, surface: 'qoder' });
+  const mapping = lookupMapping(name);
+  const mappings = mapping ? { ...TOOL_MAPPINGS, [name]: mapping } : TOOL_MAPPINGS;
+  const { decision, reasons } = evaluateWithLedger(policy, name, args, { mappings, cwd: commandCwd, session, surface: 'qoder' });
   return { decision, reasons };
 }
 

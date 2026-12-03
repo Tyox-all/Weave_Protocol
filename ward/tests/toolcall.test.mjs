@@ -242,3 +242,18 @@ default: deny
     assert.equal(evaluateToolCall(denied, 'file_write', { path: '/repo/WARD.md' }).decision, 'deny');
   });
 });
+
+// Ward 0.3.16: an unmapped editing tool is checked as a write, not a read.
+// The Qoder IDE sent "SearchReplace"; "replace" wasn't a write word, so the
+// edit was checked against read rules.
+import { test as t316 } from 'node:test';
+import assert316 from 'node:assert/strict';
+import { parseWard as pw316, evaluateToolCall as etc316 } from '../dist/index.js';
+t316('unmapped tools named for replacing, patching or updating are checked as writes', () => {
+  const p = pw316(`---\nward: "1.0"\nagent: w\n---\n\n## Filesystem\n\nallow:\n  - read: /repo/**\n  - write: /repo/out/**\ndefault: deny\n`);
+  for (const tool of ['SearchReplace', 'search_replace', 'str_replace', 'apply_patch', 'insert_text', 'update_file', 'modify_file', 'overwrite_file']) {
+    assert316.equal(etc316(p, tool, { file_path: '/repo/src/a.ts' }).decision, 'deny', tool);
+    assert316.equal(etc316(p, tool, { file_path: '/repo/out/a.ts' }).decision, 'allow', tool);
+  }
+  assert316.equal(etc316(p, 'read_file', { file_path: '/repo/src/a.ts' }).decision, 'allow', 'reads are still reads');
+});
