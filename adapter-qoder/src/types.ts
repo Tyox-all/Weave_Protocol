@@ -39,7 +39,8 @@ export interface HookOutput {
 const PLANNING: ToolMapping = { capability: 'task_planning' };
 
 /**
- * Qoder CLI's built-in tools. Unknown tools, including MCP tools, use their
+ * Qoder's built-in tools, under both the CLI's names and the IDE's native
+ * names. Unknown tools, including MCP tools, use their
  * own name as the capability; Ward still checks every path- and URL-named
  * argument they carry.
  */
@@ -61,6 +62,31 @@ export const TOOL_MAPPINGS: Record<string, ToolMapping> = {
   TodoWrite: PLANNING,
   AskUserQuestion: PLANNING,
   ExitPlanMode: PLANNING,
+
+  // Qoder IDE and JetBrains plugin native names (0.1.1). The IDE's hooks can
+  // report a tool by its native name (run_in_terminal) as well as its
+  // Claude Code-compatible one (Bash), so both must mean the same thing.
+  // Unmapped, run_in_terminal escaped a `deny: shell_exec` rule, and
+  // search_replace was checked as a read, escaping write rules.
+  run_in_terminal: { capability: 'shell_exec', commandField: 'command' },
+  get_terminal_output: { capability: 'shell_exec' },
+  read_file: { capability: 'file_read', pathField: 'file_path', fsOp: 'read' },
+  create_file: { capability: 'file_write', pathField: 'file_path', fsOp: 'write' },
+  search_replace: { capability: 'file_write', pathField: 'file_path', fsOp: 'write' },
+  edit_file: { capability: 'file_write', pathField: 'file_path', fsOp: 'write' },
+  delete_file: { capability: 'file_delete', pathField: 'file_path', fsOp: 'delete' },
+  grep_code: { capability: 'file_read', pathField: 'path', fsOp: 'read' },
+  search_file: { capability: 'file_list', pathField: 'path', fsOp: 'list' },
+  list_dir: { capability: 'file_list', pathField: 'path', fsOp: 'list' },
+  fetch_content: { capability: 'http_request', urlField: 'url' },
+  search_web: { capability: 'web_search' },
+  task: { capability: 'subagent' },
+  todo_write: PLANNING,
+  create_plan: PLANNING,
+  switch_mode: PLANNING,
+  ask_user_question: PLANNING,
+  search_memory: { capability: 'memory_read' },
+  update_memory: { capability: 'memory_write' },
 };
 
 /** One PreToolUse entry in settings.json. */

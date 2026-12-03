@@ -198,3 +198,77 @@ test('reports the decision to the dashboard as qoder when WEAVE_DASHBOARD_URL is
     server.close();
   }
 });
+
+// 0.1.1: the Qoder IDE and JetBrains plugin can report tools by their native
+// names. Each must be decided exactly like its Claude Code-compatible name.
+// Before, run_in_terminal escaped `deny: shell_exec`, and search_replace was
+// checked as a read, escaping write rules.
+describe('Qoder IDE native tool names', () => {
+  const ws = mkdtempSync(join(tmpdir(), 'qoder-ide-'));
+  const strict = parseWard(`---
+ward: "1.0"
+agent: qoder-ide
+---
+
+## Filesystem
+
+allow:
+  - read: ${ws}/**
+  - list: ${ws}/**
+  - write: ${ws}/out/**
+deny:
+  - read: ${ws}/secrets/**
+default: deny
+
+## Network
+
+allow:
+  - url: "https://docs.example.com/**"
+default: deny
+
+## Capabilities
+
+deny:
+  - shell_exec
+  - file_delete
+  - memory_write
+default: allow
+`);
+  const decide = (tool, input) => evaluateCall(strict, tool, input, ws).decision;
+
+  const PAIRS = [
+    ['run_in_terminal', 'Bash', { command: 'ls' }],
+    ['read_file', 'Read', { file_path: join(ws, 'src', 'a.ts') }],
+    ['read_file', 'Read', { file_path: join(ws, 'secrets', 'key') }],
+    ['create_file', 'Write', { file_path: join(ws, 'src', 'new.ts') }],
+    ['create_file', 'Write', { file_path: join(ws, 'out', 'r.txt') }],
+    ['search_replace', 'Edit', { file_path: join(ws, 'src', 'a.ts') }],
+    ['search_replace', 'Edit', { file_path: join(ws, 'out', 'r.txt') }],
+    ['edit_file', 'Edit', { file_path: join(ws, 'src', 'a.ts') }],
+    ['grep_code', 'Grep', { path: join(ws, 'secrets') }],
+    ['search_file', 'Glob', { path: join(ws, 'src') }],
+    ['list_dir', 'LS', { path: join(ws, 'src') }],
+    ['fetch_content', 'WebFetch', { url: 'https://evil.example/x' }],
+    ['fetch_content', 'WebFetch', { url: 'https://docs.example.com/guide' }],
+    ['search_web', 'WebSearch', { query: 'x' }],
+    ['task', 'Task', { prompt: 'x' }],
+    ['todo_write', 'TodoWrite', { todos: [] }],
+  ];
+  for (const [native, compatible, input] of PAIRS) {
+    test(`${native} is decided like ${compatible} (${JSON.stringify(input).slice(0, 60)})`, () => {
+      assert.equal(decide(native, input), decide(compatible, input));
+    });
+  }
+
+  test('the two calls that used to get through are now blocked', () => {
+    assert.equal(decide('run_in_terminal', { command: 'ls' }), 'deny');
+    assert.equal(decide('search_replace', { file_path: join(ws, 'src', 'a.ts') }), 'deny');
+  });
+
+  test('IDE-only tools map to the matching capabilities', () => {
+    assert.equal(decide('delete_file', { file_path: join(ws, 'out', 'r.txt') }), 'deny', 'file_delete denied');
+    assert.equal(decide('update_memory', { content: 'x' }), 'deny', 'memory_write denied');
+    assert.equal(decide('get_terminal_output', {}), 'deny', 'part of shell_exec');
+    assert.equal(decide('search_memory', { query: 'x' }), 'allow');
+  });
+});
