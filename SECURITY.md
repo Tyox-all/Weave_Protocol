@@ -19,26 +19,46 @@ We aim to acknowledge receipt within **48 hours** and provide an initial assessm
 
 ## Supported versions
 
-Only the latest minor version of each package receives security updates. As of April 2026:
+Only the latest minor version of each package receives security updates. As of December 2026:
 
 | Package | Supported version |
 |---------|-------------------|
-| `@weave_protocol/mund` | 0.2.x |
-| `@weave_protocol/hord` | 0.1.x |
-| `@weave_protocol/domere` | 1.3.x |
-| `@weave_protocol/witan` | 1.0.x |
-| `@weave_protocol/hundredmen` | 1.0.x |
+| `@weave_protocol/adversary` | 0.4.x |
+| `@weave_protocol/agentsecbench` | 0.3.x |
+| `@weave_protocol/api` | 1.6.x |
+| `@weave_protocol/browser` | 0.3.x |
+| `@weave_protocol/cli` | 0.2.x |
+| `@weave_protocol/domere` | 1.7.x |
+| `@weave_protocol/full` | 0.5.x |
+| `@weave_protocol/hord` | 0.3.x |
+| `@weave_protocol/hundredmen` | 1.4.x |
+| `@weave_protocol/langchain` | 1.1.x |
+| `@weave_protocol/mund` | 0.7.x |
 | `@weave_protocol/tollere` | 0.2.x |
-| `@weave_protocol/langchain` | 1.0.x |
-| `@weave_protocol/api` | 1.0.x |
-| `weave-protocol-llamaindex` | 0.1.x |
+| `@weave_protocol/ward` | 0.3.x |
+| `@weave_protocol/witan` | 1.2.x |
+| `@weave_protocol/yoxallismus` | 0.2.0-beta (experimental: see [its SECURITY.md](yoxallismus/SECURITY.md)) |
+| `@weave_protocol/adapter-antigravity` | 0.5.x |
+| `@weave_protocol/adapter-claudecode` | 0.5.x |
+| `@weave_protocol/adapter-codebuddy` | 0.1.x |
+| `@weave_protocol/adapter-codex` | 0.3.x |
+| `@weave_protocol/adapter-cursor` | 0.3.x |
+| `@weave_protocol/adapter-geminicli` | 0.3.x |
+| `@weave_protocol/adapter-msaf` | 0.4.x |
+| `@weave_protocol/adapter-opencode` | 0.3.x |
+| `@weave_protocol/adapter-qoder` | 0.1.x |
+| `@weave_protocol/adapter-qwencode` | 0.1.x |
+| `@weave_protocol/adapter-trae` | 0.1.x |
+| `weave-protocol-llamaindex (PyPI)` | 0.1.x |
 
 ## Scope
 
 Vulnerabilities in scope:
 
 - Bypasses of any security control (e.g., scanner evasion in Mund, integrity bypass in Hord, gate bypass in Hundredmen)
-- Cryptographic weaknesses in Hord (Yoxallismus, AES, Argon2 implementation)
+- A tool call that WARD.md denies but Ward or an adapter lets through, including an adapter that fails open in a harness it supports
+- Forging, altering or removing Ward's signed policies, decision receipts or receipt checkpoints without detection
+- Cryptographic weaknesses in Yoxallismus or Hord (key exchange, encryption, key derivation)
 - Supply chain attack vectors that Tollere fails to detect
 - Privilege escalation in any package
 - Sensitive data exposure (logs, error messages, stack traces)
@@ -61,7 +81,7 @@ Tollere itself is the canonical answer for "is this package safe to install?" Fo
 
 - All published packages use **npm provenance** (Sigstore / OIDC)
 - The publish pipeline runs through GitHub Actions trusted publishing — **no long-lived npm tokens**
-- Dependency updates are reviewed before merge
+- Dependency updates from Dependabot: patch and minor updates merge only after every CI and dependents check passes; major updates are reviewed by hand
 
 ## Hall of Fame
 

@@ -6,7 +6,8 @@
   "main": "index.js",
   "types": "index.d.ts",
   "scripts": {
-    "build": "echo 'No build needed - meta-package'"
+    "build": "echo 'No build needed - meta-package'",
+    "test": "node --test \"test/*.test.mjs\""
   },
   "keywords": [
     "agent-security",
