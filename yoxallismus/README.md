@@ -106,6 +106,25 @@ Persist sessions with `serializeSession()` / `deserializeSession()`. Those envel
 
 `PQCipher` (the v0.1 API) still works and still reads v0.1 data; use `seal()` / `open()` for new code.
 
+**Post-quantum signatures (new in 0.3):**
+
+```typescript
+import { generateSigningKey, verifyKeyOf, sign, verify, serializeVerifyKey, serializeSignature } from '@weave_protocol/yoxallismus';
+
+const agent = generateSigningKey();                 // Ed25519 + ML-DSA-65
+const record = new TextEncoder().encode('{"tool":"Read","decision":"deny"}');
+
+// The context names what is signed: a signature made for one purpose never verifies for another
+const sig = sign(agent, record, 'ward-receipt');
+verify(verifyKeyOf(agent), record, sig, 'ward-receipt'); // true only if BOTH halves verify
+
+// Share the public key and the signature as yoxall/2 envelopes
+const pub = serializeVerifyKey(agent);              // no secret inside
+const wire = serializeSignature(sig, agent);
+```
+
+Keep `serializeSigningKey()` output secret: it holds both seeds.
+
 ## Quick start (CLI)
 
 ```bash
@@ -131,7 +150,7 @@ weave-yoxall audit-self
 weave-yoxall benchmark
 ```
 
-## What's inside (v0.2)
+## What's inside (v0.3)
 
 | Component | Primitive | Size / Cost |
 |---|---|---|
@@ -142,6 +161,7 @@ weave-yoxall benchmark
 | Cascade AEAD *(new)* | AES-256-GCM inside ChaCha20-Poly1305, independent keys | +44B |
 | Sealed boxes *(new)* | Hybrid KEM → HKDF → AEAD or cascade | 1120B KEM ciphertext |
 | Double Ratchet *(new)* | Signal Double Ratchet over X25519, seeded by the hybrid KEM | Forward secrecy + post-compromise security |
+| Hybrid signatures *(new in 0.3)* | Ed25519 + ML-DSA-65 via `@noble/post-quantum` (NIST FIPS 204); both must verify | 1984B pub / 64B seeds / 3373B signature, ~2 ms to verify |
 | Wire format | `yoxall/2` JSON envelopes, **locked through 1.0** | Base64url values |
 | v1 detection *(new)* | Recognizes Hord `YoxallismusCipher` payloads (unrecoverable; YOXALL-2026-003) | — |
 
@@ -231,8 +251,8 @@ The full research scope is intentionally proprietary until Q1 2027 IP position i
 
 - **v0.1.0-beta** (this release) — PQ-hybrid KEM + AEAD + symmetric ratchet + CLI + test suites + aggressive labels
 - **v0.2.0-beta** — DH double-ratchet, cascade cipher (classical ⊕ PQ), v1 backward-compat shim, wire format stabilization
-- **v0.3.0-beta** — Threshold encryption (multi-agent m-of-n), verifiable delay functions, ZK state-transition proofs (experimental), QRNG integration hook
-- **v0.4.0-beta** — Homomorphic bounded arithmetic (FHE integration)
+- **v0.3.0-beta** — Post-quantum hybrid signatures (Ed25519 + ML-DSA-65) ✅, then signed **intent capsules**: an agent's task and scope, sealed and signed so that drift from it can be detected and blocked
+- **Later** — Threshold encryption (multi-agent m-of-n), verifiable delay functions, ZK state-transition proofs (experimental), QRNG integration hook, homomorphic bounded arithmetic (FHE)
 - **v1.0** — Once the community has hammered on it enough that we're confident the primitives compose correctly. No time table.
 
 ## 🕸️ Part of Weave Protocol

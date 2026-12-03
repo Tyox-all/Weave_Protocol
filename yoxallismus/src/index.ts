@@ -64,6 +64,20 @@ export {
 
 // v0.2: sealed boxes, cascade AEAD, double ratchet, locked yoxall/2 wire format
 export { seal, open, type SealedMessage, type SealMode, type SealOptions } from './sealed.js';
+// v0.3: PQ-hybrid signatures (Ed25519 + ML-DSA-65)
+export {
+  generateSigningKey,
+  signingKeyFromSeeds,
+  verifyKeyOf,
+  verifyKeyBytes,
+  keyIdOf,
+  sign,
+  verify,
+  SIG_ALG,
+  type HybridSigningKey,
+  type HybridVerifyKey,
+  type HybridSignature,
+} from './sig.js';
 export { cascadeEncrypt, cascadeDecrypt, CASCADE_OVERHEAD, type CascadePayload } from './cascade.js';
 export {
   initiateSession,
@@ -85,6 +99,12 @@ export {
   deserializeRatchetMessage,
   serializeSession,
   deserializeSession,
+  serializeVerifyKey,
+  deserializeVerifyKey,
+  serializeSigningKey,
+  deserializeSigningKey,
+  serializeSignature,
+  deserializeSignature,
 } from './wire.js';
 export type { CombinerVersion } from './kem.js';
 
