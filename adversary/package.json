@@ -66,8 +66,8 @@
     }
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "playwright": "^1.65.2",
+    "@types/node": "^26.6.12",
+    "playwright": "^1.66.0",
     "typescript": "^7.0.2"
   },
   "peerDependencies": {
