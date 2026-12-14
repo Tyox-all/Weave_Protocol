@@ -204,6 +204,43 @@
       .two-col { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
     }
+    /* ─── Write journal (api 1.7.0) ─────────────────────── */
+    .journal-body { max-height: 560px; overflow-y: auto; }
+    .journal-session { border-bottom: 1px solid var(--border); }
+    .journal-session-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 18px; background: var(--bg-elevated); font-size: 11px; color: var(--text-secondary);
+    }
+    .journal-row {
+      display: grid; grid-template-columns: 62px 84px 108px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+      padding: 9px 18px; border-top: 1px solid var(--border); font-size: 12px; cursor: pointer;
+    }
+    .journal-row:hover { background: var(--bg-card-hover); }
+    .journal-time { color: var(--text-muted); font-size: 10px; }
+    .journal-tool { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--text-secondary); }
+    .journal-path { font-family: ui-monospace, Menlo, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .journal-status { font-size: 10px; padding: 2px 6px; border-radius: 3px; background: var(--bg-elevated); color: var(--text-secondary); text-align: center; }
+    .journal-status.s-changed, .journal-status.s-created, .journal-status.s-deleted { color: var(--text-primary); border: 1px solid var(--border-strong); }
+    .journal-status.s-reverted { color: var(--text-muted); text-decoration: line-through; }
+    .journal-diff {
+      margin: 0 18px 12px; padding: 10px 12px; background: #000; border: 1px solid var(--border);
+      border-radius: 4px; font: 11px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--text-secondary);
+      white-space: pre-wrap; word-break: break-all; max-height: 320px; overflow: auto;
+    }
+    .journal-diff .add { color: #4ade80; }
+    .journal-diff .del { color: #f87171; }
+    .journal-btn {
+      font: 11px -apple-system, system-ui, sans-serif; padding: 3px 9px; border-radius: 4px; cursor: pointer;
+      background: transparent; color: var(--text-secondary); border: 1px solid var(--border-strong);
+    }
+    .journal-btn:hover { color: var(--text-primary); border-color: var(--text-muted); }
+    .journal-btn:disabled { opacity: 0.4; cursor: default; }
+    .journal-empty { padding: 28px 18px; color: var(--text-muted); font-size: 12px; }
+    .journal-empty code { font-family: ui-monospace, Menlo, monospace; color: var(--text-secondary); }
+    @media (max-width: 720px) {
+      .journal-row { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding: 9px 12px; }
+      .journal-time, .journal-tool { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -486,6 +523,18 @@
   </section>
 
   <section>
+    <div class="card-panel">
+      <div class="panel-header">
+        <div class="panel-title">Write journal</div>
+        <div class="panel-meta" id="journal-meta">every file an agent wrote · click a row for its diff</div>
+      </div>
+      <div class="journal-body" id="journal-panel">
+        <div class="journal-empty">Loading…</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
     <div class="section-label">24-hour statistics</div>
     <div class="stats-grid" id="stats-grid"></div>
   </section>
@@ -493,7 +542,7 @@
 </main>
 
 <footer>
-  <span>Weave Protocol · 22 packages · 9 enforcement surfaces</span>
+  <span>Weave Protocol · 27 packages · 13 enforcement surfaces</span>
   <span>polling every <span id="poll-secs">5</span>s</span>
 </footer>
 
@@ -697,6 +746,118 @@
   }
 
   // ─── Polling ───────────────────────────────────────────
+  // ─── Write journal (api 1.7.0) ─────────────────────────
+  const authHeaders = () => { const k = sessionStorage.getItem('weave-api-key'); return k ? { 'X-API-Key': k } : {}; };
+  const openDiffs = new Set();
+  let journalCanRevert = true;
+  let lastJournal = '';
+
+  // The end of a path is what identifies it: keep the last three parts
+  const shortPath = p => { const parts = p.split('/'); return parts.length > 4 ? `…/${parts.slice(-3).join('/')}` : p; };
+
+  function diffHtml(text) {
+    return text.split('\n').map(l => {
+      const cls = l.startsWith('+') && !l.startsWith('+++') ? 'add' : l.startsWith('-') && !l.startsWith('---') ? 'del' : '';
+      return cls ? `<span class="${cls}">${escapeHtml(l)}</span>` : escapeHtml(l);
+    }).join('\n');
+  }
+
+  async function loadDiff(agent, id, el) {
+    el.textContent = 'Loading…';
+    try {
+      const r = await fetch(`/api/v1/journal/${encodeURIComponent(agent)}/${id}/diff`, { headers: authHeaders() });
+      const d = await r.json();
+      if (!r.ok) { el.textContent = d.error || `HTTP ${r.status}`; return; }
+      if (d.kind === 'text') el.innerHTML = diffHtml(d.diff);
+      else el.textContent = { pending: 'The write hasn\u2019t finished yet.', unchanged: 'The file didn\u2019t change: this write wasn\u2019t applied.', binary: `Binary file: ${d.before || 'absent'} → ${d.after || 'absent'}`, 'not-kept': `Contents weren\u2019t kept (too big): ${d.before || 'absent'} → ${d.after || 'absent'}` }[d.kind];
+    } catch (err) { el.textContent = String(err); }
+  }
+
+  async function revert(agent, body, label) {
+    if (!confirm(`Revert ${label}?\n\nFiles go back to how they were before the agent wrote them. A file changed since then is left alone.`)) return;
+    const r = await fetch(`/api/v1/journal/${encodeURIComponent(agent)}/revert`, {
+      method: 'POST',
+      headers: { ...authHeaders(), 'Content-Type': 'application/json', 'X-Weave-Action': 'revert' },
+      body: JSON.stringify(body),
+    });
+    const d = await r.json().catch(() => ({}));
+    const problems = (d.results || []).filter(x => !x.ok).map(x => `#${x.id}: ${x.reason}`);
+    lastJournal = '';
+    if (!r.ok && !d.results) alert(d.error || `Revert failed (HTTP ${r.status})`);
+    else if (problems.length) alert(`Reverted ${d.reverted}, skipped ${d.failed}:\n\n${problems.join('\n')}`);
+    tickJournal();
+  }
+
+  function renderJournal(data) {
+    const root = document.getElementById('journal-panel');
+    journalCanRevert = data.revert !== false;
+    const rows = (data.agents || []).flatMap(a => a.entries.map(e => ({ ...e, agent: a.agent })));
+    if (!rows.length) {
+      root.innerHTML = `<div class="journal-empty">No journaled writes yet. Add <code>## Journal</code> with <code>enabled: true</code> to WARD.md, and every file an agent writes shows up here.</div>`;
+      document.getElementById('journal-meta').textContent = data.root ? `reading ${data.root}` : '';
+      return;
+    }
+    document.getElementById('journal-meta').textContent = `${rows.length} write${rows.length === 1 ? '' : 's'} · click a row for its diff`;
+    const groups = new Map();
+    for (const e of rows) {
+      const key = `${e.agent}\u0000${e.session || ''}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(e);
+    }
+    root.innerHTML = [...groups.values()].map(list => {
+      const { agent, session } = list[0];
+      const live = list.filter(e => e.applied && !e.reverted).length;
+      const head = `<div class="journal-session-head">
+          <span><span class="surface-tag">${escapeHtml(agent)}</span> session ${escapeHtml((session || '—').slice(0, 12))} · ${list.length} write${list.length === 1 ? '' : 's'}${list[0].capsule ? ` · capsule ${escapeHtml(list[0].capsule.slice(0, 8))}` : ''}</span>
+          ${session && journalCanRevert ? `<button class="journal-btn" data-revert-session="${escapeHtml(session)}" data-agent="${escapeHtml(agent)}" ${live ? '' : 'disabled'}>Revert session</button>` : ''}
+        </div>`;
+      const body = list.map(e => {
+        const key = `${agent}#${e.id}`;
+        const canRevert = journalCanRevert && e.applied && !e.reverted;
+        return `<div class="journal-row" data-diff="${escapeHtml(key)}" data-agent="${escapeHtml(agent)}" data-id="${e.id}">
+            <span class="journal-time">${rel(Date.parse(e.at))}</span>
+            <span class="journal-tool">${escapeHtml(e.tool)}</span>
+            <span class="journal-status s-${escapeHtml(e.status.split(' ')[0])}">${escapeHtml(e.status)}</span>
+            <span class="journal-path" title="${escapeHtml(e.path)}">${escapeHtml(shortPath(e.path))}</span>
+            ${canRevert ? `<button class="journal-btn" data-revert-id="${e.id}" data-agent="${escapeHtml(agent)}">Revert</button>` : '<span></span>'}
+          </div>${openDiffs.has(key) ? `<pre class="journal-diff" data-diff-for="${escapeHtml(key)}"></pre>` : ''}`;
+      }).join('');
+      return `<div class="journal-session">${head}${body}</div>`;
+    }).join('');
+    root.querySelectorAll('pre[data-diff-for]').forEach(el => {
+      const [agent, id] = el.dataset.diffFor.split('#');
+      loadDiff(agent, Number(id), el);
+    });
+  }
+
+  document.getElementById('journal-panel').addEventListener('click', ev => {
+    const btn = ev.target.closest('button');
+    if (btn && btn.dataset.revertId) { ev.stopPropagation(); return revert(btn.dataset.agent, { ids: [Number(btn.dataset.revertId)] }, `write #${btn.dataset.revertId}`); }
+    if (btn && btn.dataset.revertSession) { ev.stopPropagation(); return revert(btn.dataset.agent, { session: btn.dataset.revertSession }, `every write in session ${btn.dataset.revertSession.slice(0, 12)}`); }
+    const row = ev.target.closest('.journal-row');
+    if (!row) return;
+    const key = row.dataset.diff;
+    if (openDiffs.has(key)) { openDiffs.delete(key); row.nextElementSibling?.matches('pre.journal-diff') && row.nextElementSibling.remove(); return; }
+    openDiffs.add(key);
+    const pre = document.createElement('pre');
+    pre.className = 'journal-diff'; pre.dataset.diffFor = key;
+    row.after(pre);
+    loadDiff(row.dataset.agent, Number(row.dataset.id), pre);
+  });
+
+  async function tickJournal() {
+    try {
+      const r = await fetch('/api/v1/journal', { headers: authHeaders() });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const text = await r.text();
+      if (text === lastJournal) return; // nothing changed: keep open diffs as they are
+      lastJournal = text;
+      renderJournal(JSON.parse(text));
+    } catch (err) {
+      document.getElementById('journal-panel').innerHTML = `<div class="journal-empty">Couldn\u2019t load the journal: ${escapeHtml(String(err.message || err))}</div>`;
+    }
+  }
+
   document.getElementById('poll-secs').textContent = String(POLL_INTERVAL_MS / 1000);
 
   async function tick() {
@@ -718,6 +879,7 @@
       renderStats(snap.stats);
       document.getElementById('last-updated').textContent =
         `updated ${new Date().toLocaleTimeString()}`;
+      tickJournal();
     } catch (err) {
       console.error('snapshot fetch failed:', err);
       document.getElementById('last-updated').textContent = '⚠ snapshot fetch failed';

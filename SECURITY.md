@@ -25,7 +25,7 @@ Only the latest minor version of each package receives security updates. As of D
 |---------|-------------------|
 | `@weave_protocol/adversary` | 0.4.x |
 | `@weave_protocol/agentsecbench` | 0.3.x |
-| `@weave_protocol/api` | 1.6.x |
+| `@weave_protocol/api` | 1.7.x |
 | `@weave_protocol/browser` | 0.3.x |
 | `@weave_protocol/cli` | 0.2.x |
 | `@weave_protocol/domere` | 1.7.x |
