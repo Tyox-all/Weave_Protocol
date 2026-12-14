@@ -47,7 +47,7 @@
     "@modelcontextprotocol/sdk": "^1.32.2"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2",
     "@weave_protocol/yoxallismus": "0.3.0-beta.0"
   },
