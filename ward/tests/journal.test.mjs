@@ -240,3 +240,25 @@ describe('weave-ward journal', () => {
     assert.match(text, /\+goodbye from src/);
   });
 });
+
+describe('helpers for the dashboard (0.3.18)', () => {
+  test('journalAgents, journalStatus and journalDiff', async () => {
+    const { journalAgents, journalStatus, journalDiff, journalEncrypted } = await import('../dist/index.js');
+    const p = policy();
+    writeFileSync(f('a.txt'), 'one\n');
+    call(p, 'Edit', { file_path: f('a.txt') }); writeFileSync(f('a.txt'), 'two\n');
+    call(p, 'Edit', { file_path: f('a.txt') }); // not applied
+    assert.deepEqual(journalAgents(), ['journal-test']);
+    assert.equal(journalDiff('journal-test', 2).kind, 'pending');
+    call(p, 'Read', { file_path: f('a.txt') });
+    const [e1, e2] = entries();
+    assert.equal(journalStatus(e1), 'changed');
+    assert.equal(journalStatus(e2), 'not applied');
+    const d = journalDiff('journal-test', 1, 'a.txt');
+    assert.equal(d.kind, 'text');
+    assert.match(d.diff, /-one\n\+two/);
+    assert.equal(journalDiff('journal-test', 2).kind, 'unchanged');
+    assert.equal(journalDiff('journal-test', 99), undefined);
+    assert.equal(journalEncrypted('journal-test'), false);
+  });
+});

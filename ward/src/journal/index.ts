@@ -30,7 +30,7 @@
 
 import { createHash } from "node:crypto";
 import {
-  appendFileSync, chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync,
+  appendFileSync, chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -83,8 +83,28 @@ export interface JournalEntry extends JournalWrite {
 const DEFAULT_MAX_KB = 1024;
 const safeName = (agent: string) => (agent || "default").replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 80) || "default";
 
+/** Folder holding every agent's journal. */
+export function journalRoot(): string {
+  return process.env.WEAVE_JOURNAL_DIR ?? stateDir("journal");
+}
+
 export function journalDir(agent: string): string {
-  return join(process.env.WEAVE_JOURNAL_DIR ?? stateDir("journal"), safeName(agent));
+  return join(journalRoot(), safeName(agent));
+}
+
+/** Agents that have a journal, by folder name. */
+export function journalAgents(): string[] {
+  const root = journalRoot();
+  if (!existsSync(root)) return [];
+  return readdirSync(root, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(root, d.name, "entries.jsonl")))
+    .map((d) => d.name)
+    .sort();
+}
+
+/** Did this agent's journal seal its contents? (So new snapshots match.) */
+export function journalEncrypted(agent: string): boolean {
+  return journalEntries(agent).some((e) => e.before.sealed || e.after?.sealed);
 }
 
 const expand = (p: string) => (p === "~" || p.startsWith("~/") ? join(homedir(), p.slice(1)) : p);
@@ -262,6 +282,32 @@ export function journalEntries(agent: string): JournalEntry[] {
     }
   }
   return [...byId.values()];
+}
+
+/** Where a write stands, in words. */
+export function journalStatus(e: JournalEntry): string {
+  if (e.reverted) return e.reverted.forced ? "reverted (forced)" : "reverted";
+  if (!e.after) return "pending";
+  if (!e.applied) return "not applied";
+  return e.op === "delete" ? "deleted" : e.before.exists ? "changed" : "created";
+}
+
+export type JournalDiff =
+  | { kind: "text"; entry: JournalEntry; diff: string }
+  | { kind: "pending" | "unchanged" | "binary" | "not-kept"; entry: JournalEntry; before?: string; after?: string };
+
+/** What one write changed: a unified diff for text, or why there isn't one. */
+export function journalDiff(agent: string, id: number, label?: string): JournalDiff | undefined {
+  const e = journalEntries(agent).find((x) => x.id === id);
+  if (!e) return undefined;
+  if (!e.after) return { kind: "pending", entry: e };
+  if (!e.applied) return { kind: "unchanged", entry: e };
+  const dir = journalDir(agent);
+  const text = (s: Snapshot) => (s.exists ? (s.stored ? readObject(dir, s).toString("utf8") : null) : "");
+  const a = text(e.before), b = text(e.after);
+  if (a === null || b === null) return { kind: "not-kept", entry: e, before: e.before.hash, after: e.after.hash };
+  if (a.includes("\u0000") || b.includes("\u0000")) return { kind: "binary", entry: e, before: e.before.hash, after: e.after.hash };
+  return { kind: "text", entry: e, diff: unifiedDiff(a, b, label ?? e.path) };
 }
 
 export type RevertResult = { id: number; ok: true; path: string } | { id: number; ok: false; reason: string };

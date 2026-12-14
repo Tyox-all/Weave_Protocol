@@ -18,6 +18,8 @@ npm install @weave_protocol/ward
 
 ## 🆕 What's new
 
+**0.3.18: journal helpers for dashboards.** `journalAgents()`, `journalDiff()`, `journalStatus()`, `journalRoot()` and `journalEncrypted()` are exported, so tools such as the Weave API dashboard show the same history and diffs as `weave-ward journal`. The CLI now uses the same diff helper.
+
 **0.3.17: the write journal.** Every file write an agent makes can now be recorded with its before and after contents, linked to its signed receipt and the intent capsule in force, and **undone**. Turn it on with a `## Journal` section, then use `weave-ward journal` to see the history, `journal diff <id>` to see what one write changed, and `journal revert <id> | --session=ID | --capsule=ID` to put files back, newest first. A revert refuses to overwrite a change someone made afterwards, unless you force it. With `encrypt: true`, stored contents are sealed with Yoxallismus. See [the write journal](#the-write-journal-0317).
 
 **0.3.16: unmapped editing tools are checked as writes.** A tool Ward has no mapping for gets its file operation from its name. Names with *replace*, *patch*, *insert*, *update*, *modify* or *overwrite* now count as writes, alongside *write*, *edit* and the rest. Before, the Qoder IDE's `SearchReplace` was checked as a read, so it could edit files that only had read access. Part of the fix for [GHSA-83gf-j63m-v8h5](https://github.com/Tyox-all/Weave_Protocol/security/advisories/GHSA-83gf-j63m-v8h5).
