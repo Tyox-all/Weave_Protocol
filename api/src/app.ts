@@ -24,6 +24,7 @@ import hundredmenRoutes, { initHundredmen } from './routes/hundredmen.js';
 
 import dashboardSnapshotRouter from './routes/dashboard-snapshot.js';
 import { eventsRoutes } from './routes/events.js';
+import { journalRoutes } from './routes/journal.js';
 // Import middleware
 import { errorHandler } from './middleware/error.js';
 import { requestLogger } from './middleware/logger.js';
@@ -302,6 +303,7 @@ app.use('/api', apiLimiter);
 
 app.use('/api/v1/mund', mundRoutes);
 app.use('/api/dashboard', dashboardSnapshotRouter);
+app.use('/api/v1/journal', journalRoutes);
 app.use('/api/v1/hord', hordRoutes);
 app.use('/api/v1/domere', domereRoutes);
 app.use('/api/v1/hundredmen', hundredmenRoutes);

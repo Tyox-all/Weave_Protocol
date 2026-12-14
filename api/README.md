@@ -14,6 +14,8 @@ Part of the [Weave Protocol Security Suite](https://github.com/Tyox-all/Weave_Pr
 
 ## 🆕 What's new
 
+**1.7.0: the write journal on the dashboard.** A **Write journal** panel shows every file your agents wrote (from Ward 0.3.17's journal), grouped by session: click a row for its diff, and **Revert** a write or a whole session. Revert changes files, so it only accepts a JSON request with the `X-Weave-Action: revert` header from the dashboard's own origin: another website can't trigger it, even when no API key is set. Set `WEAVE_JOURNAL_REVERT=0` to turn revert off.
+
 **1.6.5: CodeBuddy Code, Qoder and TRAE on the dashboard.** The new adapters report as `codebuddy`, `qoder` and `trae`, in a third row.
 
 **1.6.4: Mund 0.7.0.** The scan endpoints use Mund 0.7.0, so they catch Chinese prompt injections, including homophone, pinyin and separator tricks.
@@ -105,7 +107,13 @@ GET  /mund/intel-status        # Mund threat-intel status (patterns, sources, MI
 GET  /domere/compliance/status # Compliance checkpoints recorded through this API, per framework
 GET  /hundredmen/servers       # MCP server reputation ([] when none are known)
 GET  /stats, /feed             # Legacy v1 counters (fed by the demo endpoints below)
+GET  /api/v1/journal                     # Every agent's journaled writes (Ward's ## Journal), newest first
+GET  /api/v1/journal/:agent/:id/diff     # What one write changed
+POST /api/v1/journal/:agent/revert       # { ids } | { session } | { capsule }, optional force;
+                                         # needs Content-Type: application/json and X-Weave-Action: revert
 ```
+
+The journal is read from `WEAVE_JOURNAL_DIR` or `~/.weave/journal` on the machine the API runs on, the same place `weave-ward journal` uses. Turn the revert action off with `WEAVE_JOURNAL_REVERT=0`.
 
 ### Test Endpoints
 
