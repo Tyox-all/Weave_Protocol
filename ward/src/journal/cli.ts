@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { parseWard } from "../parser/index.js";
 import type { WardPolicy } from "../types.js";
-import { finalizePending, journalDir, journalEntries, readObject, revertMany, unifiedDiff, type JournalEntry } from "./index.js";
+import { finalizePending, journalDir, journalEntries, journalDiff, journalStatus as status, revertMany } from "./index.js";
 
 type Out = { ok: (s: string) => void; err: (s: string) => void };
 
@@ -28,13 +28,6 @@ function policyHere(cwd: string, agentFlag?: string): WardPolicy {
   }
   const agent = agentFlag ?? policy?.agent ?? "default";
   return { ...(policy ?? {}), agent, journal: { enabled: true, ...(policy?.journal ?? {}) } } as WardPolicy;
-}
-
-function status(e: JournalEntry): string {
-  if (e.reverted) return e.reverted.forced ? "reverted (forced)" : "reverted";
-  if (!e.after) return "pending";
-  if (!e.applied) return "not applied";
-  return e.op === "delete" ? "deleted" : e.before.exists ? "changed" : "created";
 }
 
 export function runJournal(args: string[], out: Out = { ok: console.log, err: console.error }, cwd = process.cwd()): number {
@@ -63,14 +56,13 @@ export function runJournal(args: string[], out: Out = { ok: console.log, err: co
     const id = Number(rest.find((a) => !a.startsWith("--")));
     const e = all.find((x) => x.id === id);
     if (!e) { out.err(`Usage: weave-ward journal diff <id>  (no entry ${id || ""} for agent "${agent}")`); return 2; }
-    if (!e.after) { out.err(`Entry ${id} has no after state yet.`); return 1; }
-    const dir = journalDir(agent);
-    const text = (s: typeof e.before) => (s.exists ? (s.stored ? readObject(dir, s).toString("utf8") : null) : "");
-    const a = text(e.before), b = text(e.after);
+    const d = journalDiff(agent, id, show(e.path))!;
     out.ok(`#${e.id} ${e.tool} · ${status(e)} · ${e.path}`);
-    if (a === null || b === null) { out.ok(`  contents weren't kept (too big or not a regular file): ${e.before.hash ?? "absent"} → ${e.after.hash ?? "absent"}`); return 0; }
-    if (a.includes("\u0000") || b.includes("\u0000")) { out.ok(`  binary file: ${e.before.hash ?? "absent"} → ${e.after.hash ?? "absent"}`); return 0; }
-    out.ok(e.applied ? unifiedDiff(a, b, show(e.path)) : "  (no change)");
+    if (d.kind === "pending") { out.err(`Entry ${id} has no after state yet.`); return 1; }
+    if (d.kind === "unchanged") out.ok("  (no change)");
+    else if (d.kind === "not-kept") out.ok(`  contents weren't kept (too big or not a regular file): ${d.before ?? "absent"} → ${d.after ?? "absent"}`);
+    else if (d.kind === "binary") out.ok(`  binary file: ${d.before ?? "absent"} → ${d.after ?? "absent"}`);
+    else if (d.kind === "text") out.ok(d.diff);
     return 0;
   }
 
