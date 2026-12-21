@@ -51,7 +51,7 @@
     "@weave_protocol/adapter-qoder": "^0.1.2",
     "@weave_protocol/adapter-qwencode": "^0.1.1",
     "@weave_protocol/adapter-trae": "^0.1.1",
-    "@weave_protocol/api": "^1.6.5",
+    "@weave_protocol/api": "^1.7.0",
     "@weave_protocol/browser": "^0.3.1",
     "@weave_protocol/cli": "^0.2.1",
     "@weave_protocol/domere": "^1.7.0",
