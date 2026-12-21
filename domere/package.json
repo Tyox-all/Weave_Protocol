@@ -24,8 +24,8 @@
   ],
   "license": "Apache-2.0",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "@noble/curves": "^2.5.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@noble/curves": "^2.5.1",
     "@noble/hashes": "^2.4.0",
     "@scure/base": "^2.5.1"
   },
