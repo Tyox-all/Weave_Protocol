@@ -44,8 +44,8 @@
   },
   "homepage": "https://github.com/Tyox-all/Weave_Protocol#readme",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "@weave_protocol/ward": "^0.3.17"
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@weave_protocol/ward": "^0.3.18"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
